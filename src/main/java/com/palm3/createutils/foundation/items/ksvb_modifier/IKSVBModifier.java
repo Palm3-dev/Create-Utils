@@ -76,9 +76,7 @@ public interface IKSVBModifier {
         if (player == null || cLevel == null)
             return null;
 
-        BlockHitResult hitResult = (BlockHitResult) mc.hitResult;
-
-        if (hitResult == null)
+        if (!(mc.hitResult instanceof BlockHitResult hitResult))
             return null;
 
         BlockPos lookingPos = hitResult.getBlockPos();
@@ -212,7 +210,9 @@ public interface IKSVBModifier {
 
         Minecraft mc = Minecraft.getInstance();
         ClientLevel cLevel = mc.level;
-        BlockHitResult hitResult = (BlockHitResult) mc.hitResult;
+
+        if (!(mc.hitResult instanceof BlockHitResult hitResult))
+            return false;
 
         if (hitResult == null || cLevel == null)
             return false;

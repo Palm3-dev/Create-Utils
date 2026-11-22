@@ -75,9 +75,7 @@ public class KSVBModifierClientEvents {
 
         IKSVBModifier.reverseDirection();
 
-        BlockHitResult hitResult = (BlockHitResult) mc.hitResult;
-
-        if (hitResult == null)
+        if (!(mc.hitResult instanceof BlockHitResult hitResult))
             return;
 
         BlockEntity clickedBE = cLevel.getBlockEntity(hitResult.getBlockPos());
@@ -113,9 +111,7 @@ public class KSVBModifierClientEvents {
         if (player.getCooldowns().isOnCooldown(itemInHand))
             return;
 
-        BlockHitResult hitResult = (BlockHitResult) mc.hitResult;
-
-        if (hitResult == null)
+        if (!(mc.hitResult instanceof BlockHitResult hitResult))
             return;
 
         BlockEntity clickedBE = cLevel.getBlockEntity(hitResult.getBlockPos());
