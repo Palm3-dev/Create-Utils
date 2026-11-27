@@ -1,14 +1,18 @@
-package com.palm3.createutils.content.blocks.smarter_observer.behaviour_settings;
+package com.palm3.createutils.content.blocks.state_observer.behaviour_settings;
 
+import com.mojang.logging.LogUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
+import org.slf4j.Logger;
 
-import java.util.Collection;
-import java.util.LinkedHashMap;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class BlockProperties {
+
+    public static final BlockProperties EMPTY = new BlockProperties();
 
     public static final String DONT_DETECT = "internal_detect_disabled";
     public static final String CANT_DETECT = "internal_cannot_detect";
@@ -22,18 +26,47 @@ public class BlockProperties {
     private final LinkedHashMap<String, LinkedHashMap<Integer, String>> valuesByIndex_ByProp = new LinkedHashMap<>();
     private final LinkedHashMap<String, LinkedHashMap<String, Integer>> valuesIndexesByValue_ByProp = new LinkedHashMap<>();
 
-    // All the actual minecraft properties (? extends Property<?>) accessible via the relative string property.
+    // All the actual minecraft properties (Property<?>) accessible via the relative string property.
     private final LinkedHashMap<String, Property<?>> actualPropertiesByProp = new LinkedHashMap<>();
 
     // If this representer (and thus the block) has properties.
-    public final boolean hasProperties;
+    private boolean hasProperties;
 
+    private BlockProperties() {}
 
-    public BlockProperties(Block block) {
-        this(block.getStateDefinition().getProperties());
+    /**
+     * Constructs an instance of this class with initial block properties.
+     * @param targetBlock The targeted block.
+     */
+    public BlockProperties(Block targetBlock) {
+        this(targetBlock.getStateDefinition().getProperties());
     }
 
+    /**
+     * Constructs an instance of this class with initial block properties.
+     * @param targetBlockProperties A collection of the properties of the target block, obtained with {@link BlockState#getProperties()}.
+     */
     public BlockProperties(Collection<Property<?>> targetBlockProperties) {
+        setProperties(targetBlockProperties);
+    }
+
+    /**
+     * Clears all maps
+     */
+    protected void clearMaps() {
+        propertiesByIndex.clear();
+        propsIndexesByProp.clear();
+        valuesByIndex_ByProp.clear();
+        valuesIndexesByValue_ByProp.clear();
+        actualPropertiesByProp.clear();
+    }
+
+    /**
+     * Sets this representer properties to the given block properties.
+     * @param targetBlockProperties The target block properties, obtained with {@link BlockState#getProperties()}.
+     */
+    public void setProperties(Collection<Property<?>> targetBlockProperties) {
+        clearMaps();
         hasProperties = !targetBlockProperties.isEmpty();
         if (!hasProperties) {
             // Only fill with CANT_DETECT since there are no properties.
@@ -49,6 +82,12 @@ public class BlockProperties {
             // First fill properties maps with DONT_DETECT.
             propertiesByIndex.put(0, DONT_DETECT);
             propsIndexesByProp.put(DONT_DETECT, 0);
+
+            // Maps containing only the DONT_DETECT value for values maps.
+            LinkedHashMap<Integer, String> dontDetectPropValuesByIndex = new LinkedHashMap<>();
+            dontDetectPropValuesByIndex.put(0, DONT_DETECT);
+            LinkedHashMap<String, Integer> dontDetectPropIndexesByValue = new LinkedHashMap<>();
+            dontDetectPropIndexesByValue.put(DONT_DETECT, 0);
 
             int propsIndex = 1;  // Start from 1 since 0 is occupied by DONT_DETECT.
             for (Property<?> property : targetBlockProperties) {
@@ -71,8 +110,8 @@ public class BlockProperties {
                 });
 
                 // Adding for the DONT_DETECT property the map of values (not automated in for loop).
-                valuesByIndex_ByProp.put(DONT_DETECT, valuesByIndex);
-                valuesIndexesByValue_ByProp.put(DONT_DETECT, valuesIndexesByValue);
+                valuesByIndex_ByProp.put(DONT_DETECT, dontDetectPropValuesByIndex);
+                valuesIndexesByValue_ByProp.put(DONT_DETECT, dontDetectPropIndexesByValue);
 
                 // Adding for all other properties.
                 valuesByIndex_ByProp.put(property.getName(), valuesByIndex);
@@ -81,6 +120,21 @@ public class BlockProperties {
                 propsIndex++;
             }
         }
+    }
+
+    /**
+     * Sets this representer properties to the given block properties.
+     * @param targetBlock The target block.
+     */
+    public void setProperties(Block targetBlock) {
+        setProperties(targetBlock.getStateDefinition().getProperties());
+    }
+
+    /**
+     * @return {@code true} if the targeted block has properties, {@code false} otherwise.
+     */
+    public boolean hasProperties() {
+        return hasProperties;
     }
 
     /**
@@ -122,7 +176,7 @@ public class BlockProperties {
         if (valuesByIndex_ByProp.get(correspondingProp) == null)
             throw new IllegalArgumentException("The requested LinkedHashMap<Integer, String> at the given property [" + correspondingProp + "] doesn't exist!");
         if (valuesByIndex_ByProp.get(correspondingProp).get(valueIndex) == null)
-            throw new IllegalArgumentException("The requested value at the given index [" + valueIndex + "] doesn't exist!");
+            throw new IllegalArgumentException("The requested value at the given index [" + valueIndex + "] for property [" + correspondingProp + "] doesn't exist!");
         return valuesByIndex_ByProp.get(correspondingProp).get(valueIndex);
     }
 
@@ -154,7 +208,7 @@ public class BlockProperties {
      * </ul>
      * @return The number of properties of this instance.
      */
-    public Integer getPropsNumber(boolean onlyGetBlockProps) {// If receives true, it ignores the DONT_DETECT property, otherwise also counted incrementing the total by one. This is done only if there are properties.
+    public Integer getPropsNumber(boolean onlyGetBlockProps) {
         if (hasProperties) {
             if (onlyGetBlockProps) return propertiesByIndex.size() - 1;
             return propertiesByIndex.size();
@@ -197,7 +251,7 @@ public class BlockProperties {
      * @param staticPropOrValue The static value in this class to translate, e.g. {@link #DONT_DETECT}.
      * @return The correct component for that static value.
      */
-    public static Component getComponentForStatic(String staticPropOrValue) {  //todo Maybe make values an enum, would be better
+    public static Component getComponentForStatic(String staticPropOrValue) {
         String baseKey = "create_utils.properties_representer.";
         return switch (staticPropOrValue) {
             case DONT_DETECT -> Component.translatable(baseKey + DONT_DETECT);
@@ -207,14 +261,93 @@ public class BlockProperties {
         };
     }
 
-    // Used for controls, not for setting (usually).
+    /**
+     * @param prop The required property to check.
+     * @return {@code true} if the targeted block has the required property, {@code false} otherwise.
+     */
     public boolean hasProp(String prop) {
-        return propertiesByIndex.containsValue(prop);
+        return propsIndexesByProp.containsKey(prop);
     }
 
+    /**
+     *
+     * @param correspondingProp The property you want to check the existence of the value.
+     * @param value The value to check the existence of.
+     * @return {@code true} if the given property has the given value, {@code false} otherwise.
+     * @throws IllegalArgumentException If the given property doesn't exist.
+     */
     public boolean hasPValue(String correspondingProp, String value) {
         if (valuesByIndex_ByProp.get(correspondingProp) == null)
-            throw new IllegalArgumentException("The requested LinkedHashMap<Integer, String> at the give property [" + correspondingProp + "] doesn't exist!");
+            throw new IllegalArgumentException("The requested LinkedHashMap<Integer, String> at the give property [" + correspondingProp + "] doesn't exist (given property doesn't exist)!");
         return valuesByIndex_ByProp.get(correspondingProp).containsValue(value);
+    }
+
+    /**
+     * Compares the given state with this instance properties and the given targets.
+     * @param targetProperty The target property as string.
+     * @param targetValue The target property value as string.
+     * @param stateToCheck The {@link BlockState} to check.
+     * @return {@code true} if the given state property/value is contained in this instance properties and values,
+     * AND given targets match the given state values.
+     * {@code false} if this instance doesn't have properties or doesn't have the target property/value.
+     */
+    public boolean compare(String targetProperty, String targetValue, BlockState stateToCheck) throws IllegalArgumentException {
+        if (!this.hasProperties() || !this.hasProp(targetProperty) || !this.hasPValue(targetProperty, targetValue))
+            return false;
+
+        BlockProperties stateToCheckProps = new BlockProperties(stateToCheck.getBlock());
+        if (!stateToCheckProps.hasProperties() || !stateToCheckProps.hasProp(targetProperty) || !stateToCheckProps.hasPValue(targetProperty, targetValue))
+            return false;
+
+        return stateToCheck.getValue(this.getProp(targetProperty)).toString().equals(targetValue);
+    }
+
+    /**
+     * Compares the given state with this instance properties and the given targets.
+     * @param targetProperty The target property as string.
+     * @param stateToCheck The {@link BlockState} to check.
+     * @return {@code true} if the given state property is contained in this instance properties,
+     * AND the given state has the given property.
+     * {@code false} if this instance doesn't have properties or doesn't have the target property.
+     */
+    public boolean compare(String targetProperty, BlockState stateToCheck) throws IllegalArgumentException {
+        if (!this.hasProperties() || !this.hasProp(targetProperty))
+            return false;
+        return new BlockProperties(stateToCheck.getBlock()).hasProp(targetProperty);
+    }
+
+    /**
+     * Logs the currently represented properties.
+     */
+    public void logProps() {
+        Logger log = LogUtils.getLogger();
+        log.info("=== Current properties ===");
+        propertiesByIndex.forEach((pIndex, prop) -> {
+            log.info("  Property: '{}', index {}", prop, getPropIndex(prop));
+            log.info("    Values:");
+            valuesByIndex_ByProp.get(prop).forEach((vIndex, value) -> log.info("      - '{}', index {}", value, getPValueIndex(prop, value)));
+        });
+    }
+
+    /**
+     * @param propertyOrValue The {@link String} property or property value to analyze.
+     * @return {@code true} if the given string property/value is valid,
+     * thus it's not {@link #DONT_DETECT}, not {@link #CANT_DETECT} and not {@link #NOT_SET}.
+     */
+    public static boolean isValid(String propertyOrValue) {
+        return !propertyOrValue.equals(DONT_DETECT) && !propertyOrValue.equals(CANT_DETECT) && !propertyOrValue.equals(NOT_SET);
+    }
+
+    /**
+     * @param property The string property to analyze.
+     * @param value The string property value to analyze.
+     * @return {@code true} if the given property and value are valid, verified with {@link #isValid(String)}.
+     * The method <b>doesn't</b> check if the given value is valid for the given property in a practical way.
+     * <br>
+     * E.g. if the property is {@code powered} and the value is {@code north}, this check method still returns {@code true},
+     * even though the two values don't make any sense and cannot exist.
+     */
+    public static boolean areValid(String property, String value) {
+        return isValid(property) && isValid(value);
     }
 }

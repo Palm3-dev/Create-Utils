@@ -1,6 +1,8 @@
 package com.palm3.createutils.register;
 
+import com.mojang.logging.LogUtils;
 import com.palm3.createutils.CUMain;
+import com.palm3.createutils.config.CUConfigs;
 import com.palm3.createutils.foundation.items.NonexistentItemsRegisterer;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -20,8 +22,9 @@ public class CUTabs {
                     .title(Component.translatable("itemGroup.create_utils.main_creative_tab"))
                     .icon(CUItems.SCREWDRIVER::asStack)
                     .displayItems((params, output) -> {
-                        output.accept(CUBlocks.ADJ_SPEED_CONTROLLER_COMPACT.asItem());
                         output.accept(CUItems.SCREWDRIVER);
+                        output.accept(CUBlocks.ADJ_SPEED_CONTROLLER_COMPACT.asItem());
+                        output.accept(CUBlocks.STATE_OBSERVER.asItem());
                     })
                     .build()
             );
@@ -31,6 +34,11 @@ public class CUTabs {
                     .title(Component.translatable("itemGroup.create_utils.nonexistent_items_tab"))
                     .icon(() -> new ItemStack(Items.BARRIER))
                     .displayItems((params, output) -> {
+                        if (!CUConfigs.client().nonexistentItemsTab.get())
+                            return;
+
+                        LogUtils.getLogger().info("reaches, val: {}", CUConfigs.client().nonexistentItemsTab.get());
+
                         for (Item item : BuiltInRegistries.ITEM) {
                             if (item instanceof NonexistentItemsRegisterer.NonexistentBlockItem) {
                                 output.accept(item);

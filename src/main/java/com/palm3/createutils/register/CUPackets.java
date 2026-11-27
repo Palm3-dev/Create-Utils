@@ -1,6 +1,7 @@
 package com.palm3.createutils.register;
 
 import com.palm3.createutils.CUMain;
+import com.palm3.createutils.content.blocks.state_observer.StateObserverPacket;
 import net.createmod.catnip.net.base.BasePacketPayload;
 import net.createmod.catnip.net.base.CatnipPacketRegistry;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -11,9 +12,9 @@ import java.util.Locale;
 
 import static com.palm3.createutils.CUMain.modRes;
 
-public enum CUPackets /*implements BasePacketPayload.PacketTypeProvider*/ {
+public enum CUPackets implements BasePacketPayload.PacketTypeProvider {
 
-    /*SMARTER_OBSERVER_PACKET(SmarterObserverPacket.class, SmarterObserverPacket.STREAM_CODEC);
+    STATE_OBSERVER_PACKET(StateObserverPacket.class, StateObserverPacket.STREAM_CODEC);
 
     private final CatnipPacketRegistry.PacketType<?> type;
 
@@ -36,5 +37,5 @@ public enum CUPackets /*implements BasePacketPayload.PacketTypeProvider*/ {
             packetRegistry.registerPacket(packet.type);
         }
         packetRegistry.registerAllPackets();
-    }*/
+    }
 }

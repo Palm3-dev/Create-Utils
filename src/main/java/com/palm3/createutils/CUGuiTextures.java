@@ -20,7 +20,7 @@ public enum CUGuiTextures implements ScreenElement, TextureSheetSegment {
     GRASS_PLANKS_I("icons", 112, 0, 16, 16),
 
     // Backgrounds
-    SMARTER_OBSERVER_BACKGROUND("smarter_observer_background", 182, 129);
+    STATE_OBSERVER_BACKGROUND("state_observer_background", 182, 129);
 
 
     public static final int FONT_COLOR = 0x575F7A;

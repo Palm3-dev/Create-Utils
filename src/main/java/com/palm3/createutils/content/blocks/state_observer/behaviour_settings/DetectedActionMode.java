@@ -1,19 +1,22 @@
-package com.palm3.createutils.content.blocks.smarter_observer.behaviour_settings;
+package com.palm3.createutils.content.blocks.state_observer.behaviour_settings;
 
+import com.llamalad7.mixinextras.lib.semver.ParseException;
 import com.palm3.createutils.CUGuiTextures;
-import net.minecraft.network.chat.Component;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 
-public class BlockDetectMode {
+/*
+    Used to define the behaviour of the observer, if it should detect a block placed, removed or both.
+ */
+
+public class DetectedActionMode {
+
     private static final List<Values> VALUES = new ArrayList<>(EnumSet.allOf(Values.class));
-    private final String tooltipsBaseKey;
     private int currentValue;
 
-    public BlockDetectMode(String tooltipsBaseKey, Values initialValue) {
-        this.tooltipsBaseKey = tooltipsBaseKey;
+    public DetectedActionMode(Values initialValue) {
         currentValue = initialValue.ordinal();
     }
 
@@ -23,8 +26,8 @@ public class BlockDetectMode {
         return VALUES.get(currentValue);
     }
 
-    public String getTooltipsBaseKey() {
-        return tooltipsBaseKey;
+    public Values getCurrentMode() {
+        return VALUES.get(currentValue);
     }
 
     public enum Values {
@@ -40,7 +43,6 @@ public class BlockDetectMode {
             this.icon = icon;
         }
 
-        // Returns value as string
         public String getValue() {
             return value;
         }
@@ -49,8 +51,25 @@ public class BlockDetectMode {
             return icon;
         }
 
-        public Component getTooltipKey(String baseKey) {
-            return Component.translatable(baseKey + "." + value + "_tooltip");
+        public boolean isPlace() {
+            return EnumSet.of(DETECT_PLACED, DETECT_BOTH).contains(this);
+        }
+
+        public boolean isRemove() {
+            return EnumSet.of(DETECT_REMOVED, DETECT_BOTH).contains(this);
+        }
+
+        public static Values parse(String value) {
+            if (value.equals(DETECT_BOTH.value))
+                return DETECT_BOTH;
+
+            if (value.equals(DETECT_PLACED.value))
+                return DETECT_PLACED;
+
+            if (value.equals(DETECT_REMOVED.value))
+                return DETECT_REMOVED;
+
+            throw new ParseException("Couldn't parse detected action mode value '" + value + "'");
         }
     }
 }

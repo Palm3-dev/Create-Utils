@@ -1,22 +1,28 @@
 package com.palm3.createutils.register;
 
+import com.palm3.createutils.config.CUStress;
 import com.palm3.createutils.content.blocks.adjustable_speed_controller.compact.AdjustableSpeedControllerCompactBlock;
+import com.palm3.createutils.content.blocks.state_observer.StateObserverBlock;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.foundation.data.SharedProperties;
 import com.simibubi.create.foundation.item.ItemDescription;
 import com.tterrag.registrate.util.entry.BlockEntry;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
 import net.neoforged.neoforge.client.model.generators.ModelFile;
 
 import static com.palm3.createutils.CUMain.*;
+import static com.palm3.createutils.Helpers.cPlates;
 import static com.simibubi.create.foundation.data.TagGen.axeOrPickaxe;
 import static com.tterrag.registrate.providers.RegistrateRecipeProvider.has;
 
@@ -26,7 +32,7 @@ public class CUBlocks {
 	public static final BlockEntry<AdjustableSpeedControllerCompactBlock> ADJ_SPEED_CONTROLLER_COMPACT = CU_REGISTRATE
 			.block("adjustable_speed_controller_compact", AdjustableSpeedControllerCompactBlock::new)
 			.addLayer(() -> RenderType::cutoutMipped)
-			.initialProperties(SharedProperties::softMetal)
+			.initialProperties(SharedProperties::stone)
 			.properties(p -> p.noOcclusion().mapColor(MapColor.TERRACOTTA_BROWN))
 			.transform(CUStress.setNoImpact())
 			.transform(axeOrPickaxe())
@@ -80,6 +86,51 @@ public class CUBlocks {
 			.build()
 			.onRegisterAfter(Registries.ITEM, v -> ItemDescription.useKey(v, "block.create_utils.adjustable_speed_controller_compact"))
 			.lang("Compact Adjustable Speed Controller")
+			.register();
+
+	public static final BlockEntry<StateObserverBlock> STATE_OBSERVER = CU_REGISTRATE
+			.block("state_observer", StateObserverBlock::new)
+			.initialProperties(SharedProperties::stone)
+			.properties(p -> p.mapColor(MapColor.TERRACOTTA_YELLOW))
+			.transform(axeOrPickaxe())
+			.blockstate((c, p) -> {
+				ModelFile powered = p.models().getExistingFile(modRes("block/state_observer/powered"));
+				ModelFile unpowered = p.models().getExistingFile(modRes("block/state_observer/unpowered"));
+
+				p.getVariantBuilder(c.getEntry()).forAllStates(state -> {
+					Direction hFacing = state.getValue(StateObserverBlock.H_FACING);
+					AttachFace target = state.getValue(StateObserverBlock.TARGET);
+					ModelFile model = state.getValue(StateObserverBlock.POWERED) ? powered : unpowered;
+
+					int xRot = switch (target) {
+						case WALL -> 0;
+						case FLOOR -> 90;
+						case CEILING -> -90;
+					};
+
+					int yRot = switch (hFacing) {
+						case EAST -> 90;
+						case SOUTH -> 180;
+						case WEST -> 270;
+						default -> 0;
+					};
+
+					return ConfiguredModel.builder().modelFile(model).rotationY(yRot).rotationX(xRot).build();
+				});
+			})
+			.item()
+			.model((c, p) -> p.blockItem(c::get, "/unpowered"))
+			.recipe((c, p) -> ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, c.get())
+					.pattern(" s ")
+					.pattern(" e ")
+					.pattern(" o ")
+					.define('s', cPlates("brass"))
+					.define('e', AllItems.ELECTRON_TUBE)
+					.define('o', Items.OBSERVER)
+					.unlockedBy("has_electron_tube", has(AllItems.ELECTRON_TUBE))
+					.save(p)
+			)
+			.build()
 			.register();
 
     public static void register() {}

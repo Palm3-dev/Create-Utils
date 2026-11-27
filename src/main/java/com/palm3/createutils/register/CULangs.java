@@ -8,19 +8,7 @@ public class CULangs {
         CU_REGISTRATE.addRawLang(key, value);
     }
 
-    private enum Tooltips {
-        SUMMARY(".tooltip.summary"),
-        BEHAVIOUR(".tooltip.behaviour"),
-        CONDITION(".tooltip.condition");
-
-        public final String key;
-
-        Tooltips(String key) {
-            this.key = key;
-        }
-    }
-
-    public static void addLangs() {
+    public static void register() {
         // TABS - Main tab
         add("itemGroup.create_utils.main_creative_tab", "Create: Utils");
         add("itemGroup.create_utils.nonexistent_items_tab", "Non-existent Items");
@@ -47,29 +35,27 @@ public class CULangs {
         add("item.create_utils.screwdriver.tooltip.behaviour5", "Reverses the rotation direction.");
         add("item.create_utils.screwdriver.normal_tooltip.targeted_block", "Target:");
 
-
-
-        /*// Block properties representer
-        add("create_utils.properties_representer.internal_detect_disabled", "Ignore");
-        add("create_utils.properties_representer.internal_detect_disabled.internal_cannot_detect", "Target has no props!");
-        add("create_utils.properties_representer.internal_still_not_set", "No target selected!");*/
-
-        /*// Smarter Observer
-        add("smarter_observer_be.target_block", "Target Block");
-        add("gui.smarter_observer.title", "Observer Config");
-        add("gui.smarter_observer.target_property_scroll", "Target Property");
-        add("gui.smarter_observer.target_value_scroll", "Target Property Value");
-        add("gui.smarter_observer.target_property_hint", "The property of the selected block you want to detect. You can disable it.");
-        add("gui.smarter_observer.target_value_hint", "The property value of the selected block you want to detect. You can disable it.");
-        add("gui.smarter_observer.on_for_ticks_scroll", "On For Ticks");
-        add("gui.smarter_observer.on_for_ticks_hint", "Number of game ticks the observer should remain powered after detecting. Remember: 1 redstone tick = 2 tick.");
-        add("gui.smarter_observer.detect_placed_tooltip", "Detect only when the target block is placed.");
-        add("gui.smarter_observer.detect_removed_tooltip", "Detect only when the target block is removed.");
-        add("gui.smarter_observer.detect_both_tooltip", "Detect when the target block is placed or removed.");
-        add("gui.smarter_observer.target_block_hint", "Currently selected target");
-        add("gui.smarter_observer.no_selected_target_block_hint", "No target selected.");
-        add("gui.smarter_observer.detect_props_only_if_block_changes_tooltip", "Detect the block removal only if the property value matches the targets.");
-        add("gui.smarter_observer.detect_block_if_changes_tooltip", "Detect the block removal even if it doesn't have matching property value.");
-        add("gui.smarter_observer.locked_for_no_props_tooltip", "Locked for no properties!");*/
+        // BLOCKS and GUI - State Observer
+        add("block.create_utils.state_observer.target_block_filter", "Target Block");
+        add("create_utils.gui.state_observer.title", "Observer Config");
+        add("create_utils.gui.state_observer.block_properties.internal_detect_disabled", "Ignore");
+        add("create_utils.gui.state_observer.block_properties.internal_cannot_detect", "Target has no props!");
+        add("create_utils.gui.state_observer.block_properties.internal_still_not_set", "No target selected!");
+        add("create_utils.gui.state_observer.target_block_hint", "Currently selected target");
+        add("create_utils.gui.state_observer.no_selected_target_block_hint", "No target selected.");
+        add("create_utils.gui.state_observer.any_target_block_general_hint", "Only props need to match");
+        add("create_utils.gui.state_observer.any_target_block_specific_hint", "Reference target block");
+        add("create_utils.gui.state_observer.target_property_scroll", "Target Property");
+        add("create_utils.gui.state_observer.target_property_hint", "The property of the selected block you want to detect. You can disable it.");
+        add("create_utils.gui.state_observer.target_value_scroll", "Target Property Value");
+        add("create_utils.gui.state_observer.target_value_hint", "The property value of the selected block you want to detect. You can disable it.");
+        add("create_utils.gui.state_observer.detected_action_mode_setter.title", "Detected action");
+        add("create_utils.gui.state_observer.detected_action_mode_setter.detect_placed", "Only detects placed blocks.");
+        add("create_utils.gui.state_observer.detected_action_mode_setter.detect_removed", "Only detects removed blocks.");
+        add("create_utils.gui.state_observer.detected_action_mode_setter.detect_both", "Detects both placed and removed blocks.");
+        add("create_utils.gui.state_observer.filtering_mode_setter.title", "Filtering mode");
+        add("create_utils.gui.state_observer.filtering_mode_setter.detect_only_props", "Only properties need to match, block type is ignored.");
+        add("create_utils.gui.state_observer.filtering_mode_setter.detect_props_block", "Both properties and block need to match.");
+        add("create_utils.gui.state_observer.filtering_mode_setter.detect_only_block", "Only block needs to match.");
     }
 }

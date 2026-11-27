@@ -1,8 +1,10 @@
 package com.palm3.createutils.register;
 
 import com.palm3.createutils.content.blocks.adjustable_speed_controller.compact.AdjustableSpeedControllerCompactBlockEntity;
+import com.palm3.createutils.content.blocks.state_observer.StateObserverBlockEntity;
 import com.simibubi.create.content.kinetics.transmission.SplitShaftRenderer;
 import com.simibubi.create.content.kinetics.transmission.SplitShaftVisual;
+import com.simibubi.create.foundation.blockEntity.renderer.SmartBlockEntityRenderer;
 import com.tterrag.registrate.util.entry.BlockEntityEntry;
 
 import static com.palm3.createutils.CUMain.CU_REGISTRATE;
@@ -14,6 +16,12 @@ public class CUBlockEntities {
             .visual(() -> SplitShaftVisual::new, false)
             .validBlock(CUBlocks.ADJ_SPEED_CONTROLLER_COMPACT::get)
             .renderer(() -> SplitShaftRenderer::new)
+            .register();
+
+    public static final BlockEntityEntry<StateObserverBlockEntity> STATE_OBSERVER_BE = CU_REGISTRATE
+            .blockEntity("state_observer_be", StateObserverBlockEntity::new)
+            .validBlock(CUBlocks.STATE_OBSERVER::get)
+            .renderer(() -> SmartBlockEntityRenderer::new)
             .register();
 
 
