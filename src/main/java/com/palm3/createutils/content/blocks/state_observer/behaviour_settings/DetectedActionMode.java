@@ -3,73 +3,47 @@ package com.palm3.createutils.content.blocks.state_observer.behaviour_settings;
 import com.llamalad7.mixinextras.lib.semver.ParseException;
 import com.palm3.createutils.CUGuiTextures;
 
-import java.util.ArrayList;
 import java.util.EnumSet;
-import java.util.List;
 
-/*
-    Used to define the behaviour of the observer, if it should detect a block placed, removed or both.
- */
+public enum DetectedActionMode {
+    DETECT_PLACED("detect_placed", CUGuiTextures.BLOCK_PLACED_I),
+    DETECT_REMOVED("detect_removed", CUGuiTextures.BLOCK_REMOVED_I),
+    DETECT_BOTH("detect_both", CUGuiTextures.BLOCK_PLACED_REMOVED_I);
 
-public class DetectedActionMode {
+    private final String value;
+    private final CUGuiTextures icon;
 
-    private static final List<Values> VALUES = new ArrayList<>(EnumSet.allOf(Values.class));
-    private int currentValue;
-
-    public DetectedActionMode(Values initialValue) {
-        currentValue = initialValue.ordinal();
+    DetectedActionMode(String value, CUGuiTextures icon) {
+        this.value = value;
+        this.icon = icon;
     }
 
-    public Values getNextMode() {
-        currentValue++;
-        if (currentValue >= VALUES.size()) currentValue = 0;
-        return VALUES.get(currentValue);
+    public String getValue() {
+        return value;
     }
 
-    public Values getCurrentMode() {
-        return VALUES.get(currentValue);
+    public CUGuiTextures getIcon() {
+        return icon;
     }
 
-    public enum Values {
-        DETECT_PLACED("detect_placed", CUGuiTextures.BLOCK_PLACED_I),
-        DETECT_REMOVED("detect_removed", CUGuiTextures.BLOCK_REMOVED_I),
-        DETECT_BOTH("detect_both", CUGuiTextures.BLOCK_PLACED_REMOVED_I);
+    public boolean isPlace() {
+        return EnumSet.of(DETECT_PLACED, DETECT_BOTH).contains(this);
+    }
 
-        private final String value;
-        private final CUGuiTextures icon;
+    public boolean isRemove() {
+        return EnumSet.of(DETECT_REMOVED, DETECT_BOTH).contains(this);
+    }
 
-        Values(String value, CUGuiTextures icon) {
-            this.value = value;
-            this.icon = icon;
-        }
+    public static DetectedActionMode parse(String value) {
+        if (value.equals(DETECT_BOTH.value))
+            return DETECT_BOTH;
 
-        public String getValue() {
-            return value;
-        }
+        if (value.equals(DETECT_PLACED.value))
+            return DETECT_PLACED;
 
-        public CUGuiTextures getIcon() {
-            return icon;
-        }
+        if (value.equals(DETECT_REMOVED.value))
+            return DETECT_REMOVED;
 
-        public boolean isPlace() {
-            return EnumSet.of(DETECT_PLACED, DETECT_BOTH).contains(this);
-        }
-
-        public boolean isRemove() {
-            return EnumSet.of(DETECT_REMOVED, DETECT_BOTH).contains(this);
-        }
-
-        public static Values parse(String value) {
-            if (value.equals(DETECT_BOTH.value))
-                return DETECT_BOTH;
-
-            if (value.equals(DETECT_PLACED.value))
-                return DETECT_PLACED;
-
-            if (value.equals(DETECT_REMOVED.value))
-                return DETECT_REMOVED;
-
-            throw new ParseException("Couldn't parse detected action mode value '" + value + "'");
-        }
+        throw new ParseException("Couldn't parse detected action mode value '" + value + "'");
     }
 }

@@ -2,9 +2,8 @@ package com.palm3.createutils.content.blocks.state_observer;
 
 import com.mojang.logging.LogUtils;
 import com.palm3.createutils.CUGuiTextures;
-import com.palm3.createutils.content.blocks.state_observer.behaviour_settings.BlockProperties;
-import com.palm3.createutils.content.blocks.state_observer.behaviour_settings.DetectedActionMode;
-import com.palm3.createutils.content.blocks.state_observer.behaviour_settings.FilteringMode;
+import com.palm3.createutils.content.blocks.state_observer.behaviour_settings.*;
+import com.palm3.createutils.foundation.EnumSelector;
 import com.palm3.createutils.register.CUBlocks;
 import com.simibubi.create.foundation.gui.AllIcons;
 import com.simibubi.create.foundation.gui.widget.IconButton;
@@ -21,7 +20,6 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import org.slf4j.Logger;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -40,8 +38,8 @@ public class StateObserverScreen extends AbstractSimiScreen {
 
     private String targetProp;
     private String targetPValue;
-    private DetectedActionMode detectedActionMode;
-    private FilteringMode filteringMode;
+    private final EnumSelector<DetectedActionMode> detectedActionMode;
+    private final EnumSelector<FilteringMode> filteringMode;
     private boolean matchBlockFilter;
 
     private ScrollInput targetPropSetter;
@@ -67,15 +65,15 @@ public class StateObserverScreen extends AbstractSimiScreen {
         blockProps = new BlockProperties(sobe.getTargetBlock());
         targetProp = sobe.targetProp;
         targetPValue = sobe.targetPValue;
-        detectedActionMode = new DetectedActionMode(DetectedActionMode.Values.parse(sobe.detectActionMode));
-        filteringMode = new FilteringMode(getInitFilteringMode());
+        detectedActionMode = new EnumSelector<DetectedActionMode>(DetectedActionMode.class, DetectedActionMode.parse(sobe.detectActionMode));
+        filteringMode = new EnumSelector<>(FilteringMode.class, getInitFilteringMode());
         matchBlockFilter = sobe.matchBlockFilter;
         if (sobe.getLevel() != null)
             lastDisplayChange = sobe.getLevel().getGameTime();
 
         blockProps.logProps();
-        LogUtils.getLogger().info("detectedActionMode: {}", detectedActionMode.getCurrentMode().getValue());
-        LogUtils.getLogger().info("filteringMode: {}", filteringMode.getCurrentMode().getValue());
+        LogUtils.getLogger().info("detectedActionMode: {}", ((DetectedActionMode) detectedActionMode.getCurrent()).getValue());
+        LogUtils.getLogger().info("filteringMode: {}", ((FilteringMode) filteringMode.getCurrent()).getValue());
         LogUtils.getLogger().info("matchBlockFilter: {}", matchBlockFilter);
     }
 
@@ -103,8 +101,8 @@ public class StateObserverScreen extends AbstractSimiScreen {
                         targetPValueSetter.setState(0);
                         targetPValueSetter.withRange(0, 1);
                         targetPValue = BlockProperties.DONT_DETECT;
-                        filteringMode.setMode(FilteringMode.Values.DETECT_ONLY_BLOCK);
-                        filteringModeSetter.setIcon(filteringMode.getCurrentMode().getIcon());
+                        filteringMode.set(FilteringMode.DETECT_ONLY_BLOCK);
+                        filteringModeSetter.setIcon(((FilteringMode) filteringMode.getCurrent()).getIcon());
                         return;
                     }
 
@@ -112,9 +110,9 @@ public class StateObserverScreen extends AbstractSimiScreen {
                     targetPValueSetter.setState(1);
                     targetPValue = blockProps.getPValue(targetProp, 1);
 
-                    if (filteringMode.getCurrentMode() == FilteringMode.Values.DETECT_ONLY_BLOCK) {
-                        filteringMode.setMode(FilteringMode.Values.DETECT_PROPS_AND_BLOCK);
-                        filteringModeSetter.setIcon(filteringMode.getCurrentMode().getIcon());
+                    if (filteringMode.getCurrent() == FilteringMode.DETECT_ONLY_BLOCK) {
+                        filteringMode.set(FilteringMode.DETECT_PROPS_AND_BLOCK);
+                        filteringModeSetter.setIcon(((FilteringMode) filteringMode.getCurrent()).getIcon());
                     }
                 })
                 .withStepFunction(sc -> 1)
@@ -130,24 +128,24 @@ public class StateObserverScreen extends AbstractSimiScreen {
                 .setState(blockProps.getPValueIndex(targetProp, targetPValue));
 
         // Detected action mode
-        detectedActionModeSetter = new IconButton(x + 120, y + 83, detectedActionMode.getCurrentMode().getIcon());
+        detectedActionModeSetter = new IconButton(x + 120, y + 83, ((DetectedActionMode) detectedActionMode.getCurrent()).getIcon());
         detectedActionModeSetter.withCallback(() -> {
-            detectedActionModeSetter.setIcon(detectedActionMode.getNextMode().getIcon());
+            detectedActionModeSetter.setIcon(((DetectedActionMode) detectedActionMode.getNext()).getIcon());
         });
 
         detectedActionModeSetterArea = new TooltipArea(x + 120, y + 83, 18, 18);
         detectedActionModeSetterArea.withTooltip(getDetectedActionModeTooltip());
 
         // Filtering mode
-        filteringModeSetter = new IconButton(x + 96, y + 83, filteringMode.getCurrentMode().getIcon());
+        filteringModeSetter = new IconButton(x + 96, y + 83, ((FilteringMode) filteringMode.getCurrent()).getIcon());
         filteringModeSetter.withCallback(() -> {
             if (!blockProps.hasProperties()) {
-                filteringModeSetter.setIcon(FilteringMode.Values.DETECT_ONLY_BLOCK.getIcon());
+                filteringModeSetter.setIcon(FilteringMode.DETECT_ONLY_BLOCK.getIcon());
                 matchBlockFilter = true;
                 return;
             }
 
-            FilteringMode.Values newMode = filteringMode.getNextMode();
+            FilteringMode newMode = ((FilteringMode) filteringMode.getNext());
             filteringModeSetter.setIcon(newMode.getIcon());
             switch (newMode) {
                 case DETECT_ONLY_BLOCK -> {
@@ -217,7 +215,7 @@ public class StateObserverScreen extends AbstractSimiScreen {
                 sobe.getBlockPos(),
                 targetProp,
                 targetPValue,
-                detectedActionMode.getCurrentMode().getValue(),
+                ((DetectedActionMode) detectedActionMode.getCurrent()).getValue(),
                 matchBlockFilter
         ));
     }
@@ -290,10 +288,12 @@ public class StateObserverScreen extends AbstractSimiScreen {
         }
     }
 
-    private FilteringMode.Values getInitFilteringMode() {
+    private FilteringMode getInitFilteringMode() {
+        if (sobe.getTargetBlock() == StateObserverBlockEntity.AIR)
+            return FilteringMode.DETECT_ONLY_BLOCK;
         if (!sobe.matchBlockFilter)
-            return FilteringMode.Values.DETECT_ONLY_PROPS;
-        return BlockProperties.isValid(sobe.targetProp) ? FilteringMode.Values.DETECT_PROPS_AND_BLOCK : FilteringMode.Values.DETECT_ONLY_BLOCK;
+            return FilteringMode.DETECT_ONLY_PROPS;
+        return BlockProperties.isValid(sobe.targetProp) ? FilteringMode.DETECT_PROPS_AND_BLOCK : FilteringMode.DETECT_ONLY_BLOCK;
     }
 
     private ItemStack getTargetBlockStack() {
@@ -328,7 +328,7 @@ public class StateObserverScreen extends AbstractSimiScreen {
     }
 
     private List<Component> getDetectedActionModeTooltip() {
-        MutableComponent description = switch (detectedActionMode.getCurrentMode()) {
+        MutableComponent description = switch (((DetectedActionMode) detectedActionMode.getCurrent())) {
             case DETECT_PLACED -> Component.translatable("create_utils.gui.state_observer.detected_action_mode_setter.detect_placed");
             case DETECT_REMOVED -> Component.translatable("create_utils.gui.state_observer.detected_action_mode_setter.detect_removed");
             case DETECT_BOTH -> Component.translatable("create_utils.gui.state_observer.detected_action_mode_setter.detect_both");
@@ -344,7 +344,7 @@ public class StateObserverScreen extends AbstractSimiScreen {
     }
 
     private List<Component> getFilteringModeTooltip() {
-        MutableComponent description = switch (filteringMode.getCurrentMode()) {
+        MutableComponent description = switch ((FilteringMode) filteringMode.getCurrent()) {
             case DETECT_ONLY_PROPS -> Component.translatable("create_utils.gui.state_observer.filtering_mode_setter.detect_only_props");
             case DETECT_PROPS_AND_BLOCK -> Component.translatable("create_utils.gui.state_observer.filtering_mode_setter.detect_props_block");
             case DETECT_ONLY_BLOCK -> Component.translatable("create_utils.gui.state_observer.filtering_mode_setter.detect_only_block");

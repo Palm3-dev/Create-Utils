@@ -39,7 +39,7 @@ public class StateObserverBlockEntity extends SmartBlockEntity {
 
     public String targetProp = DEFAULT_TARGET_PROP_VALUE;
     public String targetPValue = DEFAULT_TARGET_PROP_VALUE;
-    public String detectActionMode = DetectedActionMode.Values.DETECT_BOTH.getValue();
+    public String detectActionMode = DetectedActionMode.DETECT_BOTH.getValue();
     public boolean matchBlockFilter = true;
 
     private long signalStartTicks = 0;
@@ -132,7 +132,7 @@ public class StateObserverBlockEntity extends SmartBlockEntity {
             return;
 
         BlockAction action = BlockAction.getBlockAction(previousTargetState, currentTargetState, targetBlock);
-        DetectedActionMode.Values detectedActionMode = DetectedActionMode.Values.parse(detectActionMode);
+        DetectedActionMode detectedActionMode = DetectedActionMode.parse(detectActionMode);
 
         // Block state change
         if (action.isStateChange()) {
