@@ -1,19 +1,90 @@
-CC BY 4.0 License
+Copyright (C) 2026 Palm3-dev (Palm3)
 
-Copyright (c) 2026 Palm3-dev
+CUSTOM MOD LICENSE 1.0
 
-This code work is licensed under the Creative Commons Attribution 4.0 International License.
+Permission is hereby granted to view, modify, and create derived works
+based on the source code of this software for personal use only.
 
-To view a copy of this license, visit:
-https://creativecommons.org/licenses/by/4.0/
+Publishing derived works is allowed with the below conditions:
+	a) Any derived work (such as forks, modifications or ports) must be released under this same license.
+	b) The source code of any derived work must be made publicly available.
+	c) You cannot sub-license or change the license of derived works to a more restrictive one (such as "All Rights Reserved").
+	d) Credit must be given when publishing the derived work.
+	e) The conditions in section 3, "Republishing conditions" must be respected.
 
-You are free to:
- - Share — copy and redistribute the material in any medium or format.
- - Adapt — remix, transform, and build upon the material for any purpose, even commercially.
+The original copyright holder reserves the right to publish and monetize the original work, according to the conditions of the Minecraft EULA by Mojang AB.
 
-Under the following terms:
- - Attribution — You must give appropriate credit, provide a link to the license, and indicate if changes were made.
- - No additional restrictions — You may not apply legal terms or technological measures that legally restrict others from doing anything the license permits.
+Adding this software as a dependency is allowed, provided that you respect the condition described below under the "Binaries" section.
 
-THE MATERIAL IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
 
+2. Binaries
+	- You are strictly prohibited from redistributing any compiled files (such as .jar) of this code or its parts,
+	  except in the specified cases in section 3, "Republishing conditions".
+	- This prohibition includes embedding this software inside another mod's file ("jar-in-jar") or hosting it on any third-party websites.
+	- The software and its compiled code should always be obtained by the final user through official links, provided below in section 5.
+	- Modpack inclusions of this project are allowed, provided that the modpack distributes this software by linking to official platforms
+	  (such as CurseForge or Modrinth metadata/manifest files) which trigger a direct download from official sources.
+	  Distributing the raw compiled .jar file embedded directly within a modpack archive is strictly prohibited.
+	- Usage of this compiled software in a development environment (such as a Gradle dependency) is allowed, provided that the above
+	conditions are respected and the compiled file is not bundled or embedded into the final distribution of the dependent project.
+
+3. Republishing conditions
+	Forks, ports and others are normally very important in the modding community, allowing mods to be used on unsupported Game versions or Loaders.
+	This license aims to allow such modifications in defined cases, explained below.
+
+	3.1 Definitions
+		By "DW" it's meant every work, fork, port, modification or other, derived from this code, either compiled (e.g. jar) or not.
+		By "Game" it's meant Minecraft by Mojang AB.
+		By "Loader" it's meant the Minecraft mod loader the mod uses (e.g. NeoForge).
+		By "allowed DW" it's meant a derived work that can be published and from which monetization can be achieved with methods like ad-revenue.
+
+	3.2 Conditions
+		You may publish your DW and monetize it as well, subject to the version restrictions in section 3.3, in the following conditions:
+			- The DW is a downgrade to a previous Game version that this project doesn't support
+			  anymore or has never supported.
+			- The DW is a port to a Game version that will never be supported by this project.
+			- The DW changes the Loader of this project and such Loader is not supported.
+				This does not imply that the original copyright holder cannot support such loader in future.
+			- The DW has been personally authorized by the copyright holder.
+
+	3.3 Supported Versions and Porting Restrictions
+		Information regarding supported Game versions and Loaders will be explicitly maintained by the original copyright holder in a file named 'VERSIONS.md' in the project's root directory.
+		All information will be provided as a Game version plus Loader combination, alongside the status for that combination.
+
+		- If the 'VERSIONS.md' file is missing, deleted, unreadable, or has not yet been created in the repository/source code, NO derived works (DW) or ports of any kind are permitted to be published or distributed.
+		- If your target Game version and Loader combination is NOT specified as supported, unsupported, or by other terms specified in the 'VERSIONS.md' file:
+			a) If the target version is older (below) than the oldest supported version listed, you are allowed to publish the DW.
+			b) If the target version is newer (above) than the newest supported version listed, you are NOT allowed to publish the DW.
+			The original copyright holder reserves the exclusive right to develop and publish updates for upcoming and newly released Game versions.
+			c) In any other case, or in case of ambiguity, the DW is strictly prohibited.
+
+
+	3.4 Additional Conditions
+        - All restrictions in section 2 and section 3 are entirely waived if this project's status has been explicitly marked ABANDONED in the VERSIONS.md file.
+          In this case, the software (excluding assets under section 4) automatically transitions to being licensed under the terms of the MIT License, allowing anyone to use, modify, and republish it without restrictions, provided that the original copyright notice is maintained.
+		- External modifications that interact with this software without embedding or redistributing its original source
+		code or compiled binaries (such as via Mixins, Events, or API calls) are always allowed.
+
+
+
+4. Assets
+	- Are considered assets affected by this license all the files under the 'src/main/resources' directory.
+	- Generated assets, under the 'src/generated' directory, and any other file are not considered assets files.
+	- The affected assets are licensed CC BY-NC-SA 4.0.
+	- Modifications of such assets are allowed, provided that they respect the terms of the assets license.
+	- In the event of a conflict between this license and the CC BY-NC-SA 4.0 terms regarding assets, the CC BY-NC-SA 4.0 terms shall prevail.
+
+5. Official links
+	The below links are the only valid download links from which the final user can obtain this compiled software:
+		- CurseForge: <link>
+		- Modrinth: <link>
+	The source code will be always available on GitHub.
+
+6. Warranty Notice
+	THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+	IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+	FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+	AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+	LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+	OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+	SOFTWARE.
