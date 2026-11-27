@@ -6,7 +6,8 @@
   "mixins": [
     "FilteringBehaviourMixin",
     "CreativeMotorBlockEntityMixin",
-    "ValueSettingsInputHandlerMixin"
+    "ValueSettingsInputHandlerMixin",
+    "ValueSettingsInputHandlerMixinBis"
   ],
   "client": [
 
