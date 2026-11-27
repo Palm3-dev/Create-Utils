@@ -115,7 +115,7 @@ public class StateObserverBlock extends DirectedDirectionalBlock implements IBE<
     public InteractionResult onWrenched(BlockState state, UseOnContext context) {
         BlockEntity be = context.getLevel().getBlockEntity(context.getClickedPos());
         if (be instanceof StateObserverBlockEntity sobe)
-            sobe.onWrenched();
+            sobe.onWrenched(context);
         return super.onWrenched(state, context);
     }
 

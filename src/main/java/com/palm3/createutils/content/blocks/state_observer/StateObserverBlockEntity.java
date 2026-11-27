@@ -2,6 +2,7 @@ package com.palm3.createutils.content.blocks.state_observer;
 
 import com.palm3.createutils.config.CUConfigs;
 import com.palm3.createutils.content.blocks.state_observer.behaviour_settings.*;
+import com.simibubi.create.content.kinetics.deployer.DeployerFakePlayer;
 import com.simibubi.create.content.redstone.FilteredDetectorFilterSlot;
 import com.simibubi.create.content.redstone.smartObserver.SmartObserverBlock;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
@@ -17,6 +18,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -278,8 +280,8 @@ public class StateObserverBlockEntity extends SmartBlockEntity {
         return targetBlock;
     }
 
-    public void onWrenched() {
-        if (CUConfigs.server().logistic.preventStateObserverDetectOnRotate.get())
+    public void onWrenched(UseOnContext context) {
+        if (CUConfigs.server().logistic.preventStateObserverDetectOnRotateMode.get().shouldPrevent(context.getPlayer()))
             wrenched = true;
     }
 }
