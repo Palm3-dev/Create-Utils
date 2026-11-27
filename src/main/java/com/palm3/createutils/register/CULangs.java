@@ -30,12 +30,12 @@ public class CULangs {
         add("item.create_utils.screwdriver.tooltip.condition3", "When scrolling on generators");
         add("item.create_utils.screwdriver.tooltip.behaviour3", "_Increments_ or _decrements_ the eventual _generator speed._");
         add("item.create_utils.screwdriver.tooltip.condition4", "When right-clicked on generators");
-        add("item.create_utils.screwdriver.tooltip.behaviour4", "Sets the modified speed value.");
+        add("item.create_utils.screwdriver.tooltip.behaviour4", "_Sets_ the modified _speed_ value.");
         add("item.create_utils.screwdriver.tooltip.condition5", "When left-clicked on generators");
-        add("item.create_utils.screwdriver.tooltip.behaviour5", "Reverses the rotation direction.");
+        add("item.create_utils.screwdriver.tooltip.behaviour5", "_Reverses_ the rotation direction.");
         add("item.create_utils.screwdriver.normal_tooltip.targeted_block", "Target:");
 
-        // BLOCKS and GUI - State Observer
+        // BLOCK, BLOCK_ITEM and GUI - State Observer
         add("block.create_utils.state_observer.target_block_filter", "Target Block");
         add("create_utils.gui.state_observer.title", "Observer Config");
         add("create_utils.gui.state_observer.block_properties.internal_detect_disabled", "Ignore");
@@ -57,5 +57,8 @@ public class CULangs {
         add("create_utils.gui.state_observer.filtering_mode_setter.detect_only_props", "Only properties need to match, block type is ignored.");
         add("create_utils.gui.state_observer.filtering_mode_setter.detect_props_block", "Both properties and block need to match.");
         add("create_utils.gui.state_observer.filtering_mode_setter.detect_only_block", "Only block needs to match.");
+        add("block.create_utils.state_observer.tooltip.summary", "A powerful block state observer.");
+        add("block.create_utils.state_observer.tooltip.condition1", "When right-clicked");
+        add("block.create_utils.state_observer.tooltip.behaviour1", "Opens the configuration screen.");
     }
 }

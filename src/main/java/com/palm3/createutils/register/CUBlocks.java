@@ -131,6 +131,7 @@ public class CUBlocks {
 					.save(p)
 			)
 			.build()
+			.onRegisterAfter(Registries.ITEM, b -> ItemDescription.useKey(b.asItem(), "block.create_utils.state_observer"))
 			.register();
 
     public static void register() {}
