@@ -3,6 +3,7 @@ package com.palm3.createutils;
 import com.mojang.logging.LogUtils;
 import com.palm3.createutils.config.CUConfigs;
 import com.palm3.createutils.content.items.screwdriver.ScrewdriverItem;
+import com.palm3.createutils.content.items.screwdriver.ScrewdriverItemDecorator;
 import com.palm3.createutils.register.*;
 import com.simibubi.create.foundation.data.CreateRegistrate;
 import com.simibubi.create.foundation.item.ItemDescription;
@@ -49,6 +50,6 @@ public class CUMain {
 
     @SubscribeEvent
     public static void registerItemDecorations(RegisterItemDecorationsEvent event) {
-        event.register(CUItems.SCREWDRIVER, ScrewdriverItem.DECORATOR);
+        event.register(CUItems.SCREWDRIVER, ScrewdriverItemDecorator.DECORATOR);
     }
 }
