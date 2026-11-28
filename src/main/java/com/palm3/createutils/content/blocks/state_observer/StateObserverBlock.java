@@ -5,13 +5,14 @@ import com.simibubi.create.AllItems;
 import com.simibubi.create.content.redstone.DirectedDirectionalBlock;
 import com.simibubi.create.foundation.block.IBE;
 import net.createmod.catnip.gui.ScreenOpener;
+import net.createmod.catnip.platform.CatnipServices;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
@@ -26,6 +27,8 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.*;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.BlockHitResult;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
@@ -121,15 +124,15 @@ public class StateObserverBlock extends DirectedDirectionalBlock implements IBE<
 
     @Override
     protected @NotNull ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
-        if (level.isClientSide)
-            return ItemInteractionResult.SUCCESS;
-
-        Item heldItem = player.getItemInHand(hand).getItem();
-        if (heldItem == AllItems.WRENCH.asItem())
+        if (AllItems.WRENCH.isIn(stack))
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-
-        withBlockEntityDo(level, pos, be -> ScreenOpener.open(new StateObserverScreen(be)));
-
+        CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> withBlockEntityDo(level, pos, be -> openScreen(be, player)));
         return ItemInteractionResult.SUCCESS;
+    }
+
+    @OnlyIn(Dist.CLIENT)
+    protected void openScreen(StateObserverBlockEntity sobe, Player player) {
+        if (player instanceof LocalPlayer)
+            ScreenOpener.open(new StateObserverScreen(sobe));
     }
 }
