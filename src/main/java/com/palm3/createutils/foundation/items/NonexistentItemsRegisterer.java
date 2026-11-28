@@ -7,13 +7,12 @@ import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.*;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ModelEvent;
@@ -30,41 +29,43 @@ import java.util.List;
 public class NonexistentItemsRegisterer {
 
     private static final List<ResourceLocation> BLOCKS_WITH_REGISTERED_ITEMS = new ArrayList<>();
-    private static final List<ResourceLocation> BLOCKS_EXCLUSIONS = List.of(
-            getId(Blocks.AIR),
-            getId(Blocks.CAVE_AIR),
-            getId(Blocks.VOID_AIR),
-            getId(Blocks.WATER),
-            getId(Blocks.LAVA),
-            getId(Blocks.BUBBLE_COLUMN),
-            getId(Blocks.MOVING_PISTON),
-            ResourceLocation.parse("create:chocolate"),
-            ResourceLocation.parse("create:honey"),
-            ResourceLocation.parse("create:crushing_wheel_controller"),
-            ResourceLocation.parse("create:fake_track")
-    );
+    private static final List<ResourceLocation> BLOCKS_EXCLUSIONS;
+
+    private static final Fluid DEFAULT_FLUID = BuiltInRegistries.FLUID.get(BuiltInRegistries.FLUID.getDefaultKey());
+    private static final Item DEFAULT_ITEM = BuiltInRegistries.ITEM.get(BuiltInRegistries.ITEM.getDefaultKey());
 
     private static ResourceLocation getId(Block block) {
         return BuiltInRegistries.BLOCK.getKey(block);
     }
 
     // Registers items
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onRegisterItems(RegisterEvent event) {
         if (!event.getRegistryKey().equals(BuiltInRegistries.ITEM.key()))
             return;
 
         for (Block block : BuiltInRegistries.BLOCK) {
             ResourceLocation blockId = BuiltInRegistries.BLOCK.getKey(block);
+
+            // Skip manual block exclusions
             if (BLOCKS_EXCLUSIONS.contains(blockId))
                 continue;
 
+            // Skip if blockId is fluid
+            if (BuiltInRegistries.FLUID.get(blockId) != DEFAULT_FLUID)
+                continue;
+
+            // Skip if blockId is existing item
+            if (BuiltInRegistries.ITEM.get(blockId) != DEFAULT_ITEM)
+                continue;
+
+            // If block doesn't have an item, register item.
             if (block.asItem() == Items.AIR) {
                 Item.Properties props = new Item.Properties()
                         .stacksTo(1)
                         .rarity(Rarity.UNCOMMON);
                 NonexistentBlockItem blockItem = new NonexistentBlockItem(block, props);
-                LogUtils.getLogger().info("Registering item for block '{}' with same id", blockId);
+                LogUtils.getLogger().info("Registering BlockItem for Block '{}' with same id", blockId);
                 BLOCKS_WITH_REGISTERED_ITEMS.add(blockId);
                 event.register(BuiltInRegistries.ITEM.key(), blockId, () -> blockItem);
             }
@@ -91,5 +92,42 @@ public class NonexistentItemsRegisterer {
         public NonexistentBlockItem(Block block, Properties properties) {
             super(block, properties);
         }
+    }
+
+    static {
+        BLOCKS_EXCLUSIONS = List.of(
+                // Minecraft
+                getId(Blocks.AIR),
+                getId(Blocks.CAVE_AIR),
+                getId(Blocks.VOID_AIR),
+                getId(Blocks.BUBBLE_COLUMN),
+                getId(Blocks.MOVING_PISTON),
+
+                // Create
+                ResourceLocation.parse("create:crushing_wheel_controller"),
+                ResourceLocation.parse("create:fake_track"),
+
+                // Immersive
+                ResourceLocation.parse("immersiveengineering:cresote_fluid_block"),
+                ResourceLocation.parse("immersiveengineering:plantoil_fluid_block"),
+                ResourceLocation.parse("immersiveengineering:ethanol_fluid_block"),
+                ResourceLocation.parse("immersiveengineering:biodiesel_fluid_block"),
+                ResourceLocation.parse("immersiveengineering:high_power_biodiesel_fluid_block"),
+                ResourceLocation.parse("immersiveengineering:concrete_fluid_block"),
+                ResourceLocation.parse("immersiveengineering:herbicide_fluid_block"),
+                ResourceLocation.parse("immersiveengineering:redstone_acid_fluid_block"),
+                ResourceLocation.parse("immersiveengineering:acetaldehyde_fluid_block"),
+                ResourceLocation.parse("immersiveengineering:phenolic_resin_fluid_block"),
+                ResourceLocation.parse("immersiveengineering:toolbox_block"),
+
+                // Railways (Create: Steam 'n' Rails)
+                ResourceLocation.parse("railways:casing_collision"),
+
+                // Strut your stuff
+                ResourceLocation.parse("struts:girder_strut_structure"),
+
+                // Create: Enchantable Machinery
+                ResourceLocation.parse("createenchantablemachinery:enchantable_crushing_wheel_controller")
+        );
     }
 }
