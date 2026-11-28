@@ -5,12 +5,11 @@
   "refmap": "create_utils.refmap.json",
   "mixins": [
     "FilteringBehaviourMixin",
-    "CreativeMotorBlockEntityMixin",
-    "ValueSettingsInputHandlerMixin",
-    "ValueSettingsInputHandlerMixinBis"
+    "CreativeMotorBlockEntityMixin"
   ],
   "client": [
-
+    "ValueSettingsInputHandlerMixin",
+    "ValueSettingsInputHandlerMixinBis"
   ],
   "minVersion": "0.8"
 }
