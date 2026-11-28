@@ -21,6 +21,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.BlockHitResult;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
 
 import javax.annotation.Nullable;
 
@@ -105,11 +107,18 @@ public interface IKSVBModifier {
 
         ksvb.setValue(newSignedValue);  // Client here only requires raw value, packet needs scroll value row (for direction) and absolute value.
 
-        if (!playSound)
-            return;
+        if (playSound)
+            playScrollSound(newSignedValue);
+    }
 
+    /**
+     * Plays scroll value sound with pitch depending on speed value.
+     * @param speedValue The current speed value.
+     */
+    @OnlyIn(Dist.CLIENT)
+    static void playScrollSound(int speedValue) {
         // Scroll sound, formula from create code
-        float pitch = Math.max(1, Math.abs(newSignedValue)) / (float) AllConfigs.server().kinetics.maxRotationSpeed.get();
+        float pitch = Math.max(1, Math.abs(speedValue)) / (float) AllConfigs.server().kinetics.maxRotationSpeed.get();
         pitch = Mth.lerp(pitch, 1.15f, 1.5f);
         Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(AllSoundEvents.SCROLL_VALUE.getMainEvent(), pitch, 0.25F));
     }
