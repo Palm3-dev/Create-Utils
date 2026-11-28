@@ -1,6 +1,7 @@
 package com.palm3.createutils.foundation.items;
 
 import com.mojang.logging.LogUtils;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -12,7 +13,11 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -45,6 +50,30 @@ public interface IFilterSelector {
         ItemStack stackInHand = player.getItemInHand(usedHand);
         writeTag(stackInHand, BuiltInRegistries.BLOCK.getKey(block).toString());
         return InteractionResultHolder.success(stackInHand);
+    }
+
+    /**
+     * Used to define if a {@link Block} class directly implements (overrides) {@link BlockBehaviour#useItemOn(ItemStack, BlockState, Level, BlockPos, Player, InteractionHand, BlockHitResult)}
+     * method.
+     * @param blockClass The target block class to check.
+     * @return {@code true} if the block class implements such method, {@code false} otherwise.
+     */
+    static boolean implementsUseItemOn(Class<? extends BlockBehaviour> blockClass) {
+        try {
+            Class<?>[] useItemOnParameters = {
+                    ItemStack.class,
+                    BlockState.class,
+                    Level.class,
+                    BlockPos.class,
+                    Player.class,
+                    InteractionHand.class,
+                    BlockHitResult.class
+            };
+            blockClass.getDeclaredMethod("useItemOn", useItemOnParameters);
+            return true;
+        } catch (NoSuchMethodException ignored) {
+            return false;
+        }
     }
 
     // Sets the targeted Block to clicked one, by default, designed for use in 'useOn()' method.

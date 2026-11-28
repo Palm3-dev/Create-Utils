@@ -1,12 +1,11 @@
 package com.palm3.createutils.content.items.screwdriver;
 
-import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.logging.LogUtils;
 import com.palm3.createutils.foundation.items.IFilterSelector;
 import com.palm3.createutils.foundation.items.ksvb_modifier.IKSVBModifier;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import net.createmod.catnip.lang.FontHelper;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -22,6 +21,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.NotNull;
@@ -51,7 +53,8 @@ public class ScrewdriverItem extends Item implements IFilterSelector, IKSVBModif
         if (clickedBE instanceof SmartBlockEntity sbe && IKSVBModifier.hasBehaviour(sbe))
             return setTargetBlock(context);  // For compatibility with IKSVBModifier
 
-        return player.isShiftKeyDown() ? IFilterSelector.setTargetBlockTo(context, Blocks.AIR) : setTargetBlock(context);
+        Block clickedBlock = context.getLevel().getBlockState(context.getClickedPos()).getBlock();
+        return player.isShiftKeyDown() && !IFilterSelector.implementsUseItemOn(clickedBlock.getClass()) ? IFilterSelector.setTargetBlockTo(context, Blocks.AIR) : setTargetBlock(context);
     }
 
     @Override
