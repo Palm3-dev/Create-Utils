@@ -25,6 +25,7 @@ public class CUTabs {
                         output.accept(CUItems.SCREWDRIVER);
                         output.accept(CUBlocks.ADJ_SPEED_CONTROLLER_COMPACT.asItem());
                         output.accept(CUBlocks.STATE_OBSERVER.asItem());
+                        output.accept(CUBlocks.ANALOG_REDSTONE_INVERTER.asItem());
                     })
                     .build()
             );

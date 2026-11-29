@@ -1,10 +1,14 @@
 package com.palm3.createutils.register;
 
+import com.palm3.createutils.Helpers;
 import com.palm3.createutils.config.CUStress;
 import com.palm3.createutils.content.blocks.adjustable_speed_controller.compact.AdjustableSpeedControllerCompactBlock;
+import com.palm3.createutils.content.blocks.diodes.AnalogInverterBlock;
 import com.palm3.createutils.content.blocks.state_observer.StateObserverBlock;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
+import com.simibubi.create.content.redstone.diodes.AbstractDiodeBlock;
+import com.simibubi.create.content.redstone.diodes.AbstractDiodeGenerator;
 import com.simibubi.create.foundation.data.SharedProperties;
 import com.simibubi.create.foundation.item.ItemDescription;
 import com.tterrag.registrate.util.entry.BlockEntry;
@@ -15,6 +19,7 @@ import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.MapColor;
@@ -132,6 +137,26 @@ public class CUBlocks {
 			)
 			.build()
 			.onRegisterAfter(Registries.ITEM, b -> ItemDescription.useKey(b.asItem(), "block.create_utils.state_observer"))
+			.register();
+
+	public static final BlockEntry<AnalogInverterBlock> ANALOG_REDSTONE_INVERTER = CU_REGISTRATE
+			.block("analog_redstone_inverter", AnalogInverterBlock::new)
+			.initialProperties(() -> Blocks.REPEATER)
+			.transform(axeOrPickaxe())
+			.blockstate((c, p) -> {
+				ModelFile m =p.models().withExistingParent(c.getName(), ResourceLocation.fromNamespaceAndPath("create", "block/diodes/latch_on")).renderType("cutout");
+				p.getVariantBuilder(c.getEntry()).forAllStates(state -> ConfiguredModel.builder().modelFile(m).build());
+			})
+			.item()
+			.recipe((c, p) -> ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, c.get())
+					.pattern(" c ")
+					.pattern("sss")
+					.define('c', Items.COMPARATOR)
+					.define('s', Helpers.neoTag("stones"))
+					.unlockedBy("has_comparator", has(Items.COMPARATOR))
+					.save(p)
+			)
+			.build()
 			.register();
 
     public static void register() {}
