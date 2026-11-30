@@ -1,17 +1,17 @@
 package com.palm3.createutils.content.blocks.state_observer.behaviour_settings;
 
 import com.llamalad7.mixinextras.lib.semver.ParseException;
-import com.palm3.createutils.CUGuiTextures;
+import com.palm3.createutils.CUIcons;
 
 public enum FilteringMode {
-    DETECT_ONLY_PROPS("detect_only_props", CUGuiTextures.GRASS_SNOW_I),
-    DETECT_PROPS_AND_BLOCK("detect_props_block", CUGuiTextures.GRASS_PLANKS_SNOW_I),
-    DETECT_ONLY_BLOCK("detect_only_block", CUGuiTextures.GRASS_PLANKS_I);
+    DETECT_ONLY_PROPS("detect_only_props", CUIcons.I_GRASS_SNOW),
+    DETECT_PROPS_AND_BLOCK("detect_props_block", CUIcons.I_GRASS_PLANKS_SNOW),
+    DETECT_ONLY_BLOCK("detect_only_block", CUIcons.I_GRASS_PLANKS);
 
     private final String value;
-    private final CUGuiTextures icon;
+    private final CUIcons icon;
 
-    FilteringMode(String value, CUGuiTextures icon) {
+    FilteringMode(String value, CUIcons icon) {
         this.value = value;
         this.icon = icon;
     }
@@ -20,7 +20,7 @@ public enum FilteringMode {
         return value;
     }
 
-    public CUGuiTextures getIcon() {
+    public CUIcons getIcon() {
         return icon;
     }
 

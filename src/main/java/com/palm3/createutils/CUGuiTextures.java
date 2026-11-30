@@ -6,18 +6,9 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
+import org.jetbrains.annotations.NotNull;
 
 public enum CUGuiTextures implements ScreenElement, TextureSheetSegment {
-
-    // Icons
-    BLOCK_PLACED_I("icons", 0, 0, 16, 16),
-    BLOCK_REMOVED_I("icons", 16, 0, 16, 16),
-    BLOCK_PLACED_REMOVED_I("icons", 32, 0, 16, 16),
-    TICK_I("icons", 48, 0, 16, 16),
-    TICK_SECONDS_I("icons", 64, 0, 16, 16),
-    GRASS_SNOW_I("icons", 80, 0, 16, 16),
-    GRASS_PLANKS_SNOW_I("icons", 96, 0, 16, 16),
-    GRASS_PLANKS_I("icons", 112, 0, 16, 16),
 
     // Backgrounds
     STATE_OBSERVER_BACKGROUND("state_observer_background", 182, 129);
@@ -48,7 +39,7 @@ public enum CUGuiTextures implements ScreenElement, TextureSheetSegment {
     }
 
     @Override
-    public ResourceLocation getLocation() {
+    public @NotNull ResourceLocation getLocation() {
         return textureLocation;
     }
 

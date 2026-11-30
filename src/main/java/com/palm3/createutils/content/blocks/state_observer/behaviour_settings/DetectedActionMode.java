@@ -1,19 +1,19 @@
 package com.palm3.createutils.content.blocks.state_observer.behaviour_settings;
 
 import com.llamalad7.mixinextras.lib.semver.ParseException;
-import com.palm3.createutils.CUGuiTextures;
+import com.palm3.createutils.CUIcons;
 
 import java.util.EnumSet;
 
 public enum DetectedActionMode {
-    DETECT_PLACED("detect_placed", CUGuiTextures.BLOCK_PLACED_I),
-    DETECT_REMOVED("detect_removed", CUGuiTextures.BLOCK_REMOVED_I),
-    DETECT_BOTH("detect_both", CUGuiTextures.BLOCK_PLACED_REMOVED_I);
+    DETECT_PLACED("detect_placed", CUIcons.I_BLOCK_PLACED),
+    DETECT_REMOVED("detect_removed", CUIcons.I_BLOCK_REMOVED),
+    DETECT_BOTH("detect_both", CUIcons.I_BLOCK_PLACED_REMOVED);
 
     private final String value;
-    private final CUGuiTextures icon;
+    private final CUIcons icon;
 
-    DetectedActionMode(String value, CUGuiTextures icon) {
+    DetectedActionMode(String value, CUIcons icon) {
         this.value = value;
         this.icon = icon;
     }
@@ -22,7 +22,7 @@ public enum DetectedActionMode {
         return value;
     }
 
-    public CUGuiTextures getIcon() {
+    public CUIcons getIcon() {
         return icon;
     }
 
