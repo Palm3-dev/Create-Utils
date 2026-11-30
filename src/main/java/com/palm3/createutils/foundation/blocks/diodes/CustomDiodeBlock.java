@@ -1,4 +1,4 @@
-package com.palm3.createutils.foundation.blocks;
+package com.palm3.createutils.foundation.blocks.diodes;
 
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import net.minecraft.core.BlockPos;

@@ -1,4 +1,4 @@
-package com.palm3.createutils.foundation.blocks;
+package com.palm3.createutils.foundation.blocks.diodes;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
