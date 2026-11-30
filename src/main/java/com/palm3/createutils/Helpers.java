@@ -2,26 +2,19 @@ package com.palm3.createutils;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
+
+import static com.palm3.createutils.CUMain.MOD_ID;
 
 public class Helpers {
-
-    private final String MOD_ID;
-    public Helpers(String mod_id) {
-        MOD_ID = mod_id;
+    public static ResourceLocation modRes(String path) {
+        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
     }
 
-
-
-    public TagKey<Item> modTag(String tag) {
+    public static TagKey<Item> modTag(String tag) {
         return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(MOD_ID, tag));
     }
-
-
-
 
     //========================= NEOFORGE ============================
     public static TagKey<Item> neoTag(String tag) {

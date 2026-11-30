@@ -4,6 +4,7 @@ import com.palm3.createutils.Helpers;
 import com.palm3.createutils.config.CUStress;
 import com.palm3.createutils.content.blocks.adjustable_speed_controller.compact.AdjustableSpeedControllerCompactBlock;
 import com.palm3.createutils.content.blocks.diodes.AnalogInverterBlock;
+import com.palm3.createutils.content.blocks.diodes.redstone_gate.RedstoneGateBlock;
 import com.palm3.createutils.content.blocks.state_observer.StateObserverBlock;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
@@ -25,6 +26,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
 import net.neoforged.neoforge.client.model.generators.ModelFile;
+import oshi.jna.platform.windows.NtDll;
 
 import static com.palm3.createutils.CUMain.*;
 import static com.palm3.createutils.Helpers.cPlates;
@@ -44,12 +46,12 @@ public class CUBlocks {
 			.blockstate((c, p) -> {
 				ResourceLocation baseModelLoc = ResourceLocation.fromNamespaceAndPath("create", "block/sequenced_gearshift/idle");
 				String baseLoc = "block/adjustable_speed_controller/compact/pwr_";
-				ModelFile model0 = p.models().withExistingParent(baseLoc + "0", baseModelLoc).texture("4", modRes(baseLoc + "0"));
-				ModelFile model1 = p.models().withExistingParent(baseLoc + "1", baseModelLoc).texture("4", modRes(baseLoc + "1"));
-				ModelFile model2 = p.models().withExistingParent(baseLoc + "2", baseModelLoc).texture("4", modRes(baseLoc + "2"));
-				ModelFile model3 = p.models().withExistingParent(baseLoc + "3", baseModelLoc).texture("4", modRes(baseLoc + "3"));
-				ModelFile model4 = p.models().withExistingParent(baseLoc + "4", baseModelLoc).texture("4", modRes(baseLoc + "4"));
-				ModelFile model5 = p.models().withExistingParent(baseLoc + "5", baseModelLoc).texture("4", modRes(baseLoc + "5"));
+				ModelFile model0 = p.models().withExistingParent(baseLoc + "0", baseModelLoc).texture("4", Helpers.modRes(baseLoc + "0"));
+				ModelFile model1 = p.models().withExistingParent(baseLoc + "1", baseModelLoc).texture("4", Helpers.modRes(baseLoc + "1"));
+				ModelFile model2 = p.models().withExistingParent(baseLoc + "2", baseModelLoc).texture("4", Helpers.modRes(baseLoc + "2"));
+				ModelFile model3 = p.models().withExistingParent(baseLoc + "3", baseModelLoc).texture("4", Helpers.modRes(baseLoc + "3"));
+				ModelFile model4 = p.models().withExistingParent(baseLoc + "4", baseModelLoc).texture("4", Helpers.modRes(baseLoc + "4"));
+				ModelFile model5 = p.models().withExistingParent(baseLoc + "5", baseModelLoc).texture("4", Helpers.modRes(baseLoc + "5"));
 
 				p.getVariantBuilder(c.getEntry()).forAllStates(state -> {
 					int yRot;
@@ -76,7 +78,7 @@ public class CUBlocks {
 			.item()
 			.model((c, p) ->
 					p.withExistingParent(c.getName(), ResourceLocation.fromNamespaceAndPath("create", "block/sequenced_gearshift/item"))
-							.texture("4", modRes("block/adjustable_speed_controller/compact/pwr_0"))
+							.texture("4", Helpers.modRes("block/adjustable_speed_controller/compact/pwr_0"))
 			)
 			.recipe((c, p) -> {
 				ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, c.get())
@@ -99,8 +101,8 @@ public class CUBlocks {
 			.properties(p -> p.mapColor(MapColor.TERRACOTTA_YELLOW))
 			.transform(axeOrPickaxe())
 			.blockstate((c, p) -> {
-				ModelFile powered = p.models().getExistingFile(modRes("block/state_observer/powered"));
-				ModelFile unpowered = p.models().getExistingFile(modRes("block/state_observer/unpowered"));
+				ModelFile powered = p.models().getExistingFile(Helpers.modRes("block/state_observer/powered"));
+				ModelFile unpowered = p.models().getExistingFile(Helpers.modRes("block/state_observer/unpowered"));
 
 				p.getVariantBuilder(c.getEntry()).forAllStates(state -> {
 					Direction hFacing = state.getValue(StateObserverBlock.H_FACING);
@@ -157,6 +159,12 @@ public class CUBlocks {
 					.save(p)
 			)
 			.build()
+			.register();
+
+	public static final BlockEntry<RedstoneGateBlock> REDSTONE_GATE = CU_REGISTRATE
+			.block("redstone_gate", RedstoneGateBlock::new)
+			.initialProperties(() -> Blocks.REPEATER)
+			.simpleItem()
 			.register();
 
     public static void register() {}

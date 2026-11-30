@@ -10,14 +10,13 @@ import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.world.item.Items;
 
 import static com.palm3.createutils.CUMain.CU_REGISTRATE;
-import static com.palm3.createutils.CUMain.modRes;
 import static com.tterrag.registrate.providers.RegistrateRecipeProvider.has;
 
 public class CUItems {
     public static final ItemEntry<ScrewdriverItem> SCREWDRIVER = CU_REGISTRATE
             .item("screwdriver", ScrewdriverItem::new)
             .properties(p -> p.stacksTo(1))
-            .model((c, p) -> p.getExistingFile(modRes("item/" + c.getName())))
+            .model((c, p) -> p.getExistingFile(Helpers.modRes("item/" + c.getName())))
             .recipe((c, p) -> ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, c.get())
                     .pattern("i  ")
                     .pattern("w  ")

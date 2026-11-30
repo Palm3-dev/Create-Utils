@@ -44,10 +44,6 @@ public class CUMain {
         CULangs.register();
     }
 
-    public static ResourceLocation modRes(String path) {
-        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
-    }
-
     @SubscribeEvent
     public static void registerItemDecorations(RegisterItemDecorationsEvent event) {
         event.register(CUItems.SCREWDRIVER, ScrewdriverItemDecorator.DECORATOR);
