@@ -121,7 +121,7 @@ public abstract class CustomDiodeBlock extends HorizontalDirectionalBlock implem
      * @param thisPos This block (diode) position in world.
      * @return The input signal level on this diode block, on the opposite side to {@link #H_FACING} (the rear of the block).
      */
-    protected final int getInputSignal(Level level, BlockState thisState, BlockPos thisPos) {
+    public final int getInputSignal(Level level, BlockState thisState, BlockPos thisPos) {
         Direction inputSide = getInputSide(thisState);
         BlockPos backPos = thisPos.relative(inputSide);
         return level.getSignal(backPos, inputSide);
@@ -135,15 +135,24 @@ public abstract class CustomDiodeBlock extends HorizontalDirectionalBlock implem
      * @param thisPos The current world position of this diode.
      * @param level Instance of level.
      * @return The signal that this diode <b>should</b> output on the facing direction.
+     * To externally update the power level, send an update to this block via {@link Level#neighborChanged(BlockPos, Block, BlockPos)}.
      */
     protected int getOutputSignal(BlockState thisState, BlockPos thisPos, Level level) {
         return getInputSignal(level, thisState, thisPos);
     }
 
     /**
+     * @param thisState The current diode block state.
+     * @return The current output power of the diode.
+     */
+    public final int getCurrentOutputSignal(BlockState thisState) {
+        return thisState.getValue(OUTPUT_POWER);
+    }
+
+    /**
      * Updates the diode power.
      * Sets {@link #OUTPUT_POWER} to the value returned by {@link #getOutputSignal(BlockState, BlockPos, Level)}
-     * if thy are different.
+     * if they are different. Called in {@link #neighborChanged(BlockState, Level, BlockPos, Block, BlockPos, boolean)}.
      * @param thisState The current diode state.
      * @param level The level instance.
      * @param thisPos The current diode world position.
