@@ -2,13 +2,13 @@
 	"format_version": "1.9.0",
 	"credit": "Made with Blockbench",
 	"textures": {
-		"0": "create_utils:block/smarter_observer/side_unpowered_sx",
-		"2": "create_utils:block/smarter_observer/back_unpowered",
-		"3": "create_utils:block/smarter_observer/bottom",
-		"5": "create_utils:block/smarter_observer/face_unpowered",
+		"0": "create_utils:block/state_observer/side_unpowered_sx",
+		"2": "create_utils:block/state_observer/back_unpowered",
+		"3": "create_utils:block/state_observer/bottom",
+		"5": "create_utils:block/state_observer/face_unpowered",
 		"6": "create:block/smart_observer_top",
-		"8": "create_utils:block/smarter_observer/side_unpowered_dx",
-		"particle": "create_utils:block/smarter_observer/side_unpowered_sx"
+		"8": "create_utils:block/state_observer/side_unpowered_dx",
+		"particle": "create_utils:block/state_observer/side_unpowered_sx"
 	},
 	"elements": [
 		{
