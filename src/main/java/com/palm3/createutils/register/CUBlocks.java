@@ -4,12 +4,10 @@ import com.palm3.createutils.Helpers;
 import com.palm3.createutils.config.CUStress;
 import com.palm3.createutils.content.blocks.adjustable_speed_controller.compact.AdjustableSpeedControllerCompactBlock;
 import com.palm3.createutils.content.blocks.diodes.AnalogInverterBlock;
-import com.palm3.createutils.content.blocks.diodes.redstone_gate.RedstoneGateBlock;
+import com.palm3.createutils.content.blocks.diodes.pulse_counter.PulseCounterBlock;
 import com.palm3.createutils.content.blocks.state_observer.StateObserverBlock;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
-import com.simibubi.create.content.redstone.diodes.AbstractDiodeBlock;
-import com.simibubi.create.content.redstone.diodes.AbstractDiodeGenerator;
 import com.simibubi.create.foundation.data.SharedProperties;
 import com.simibubi.create.foundation.item.ItemDescription;
 import com.tterrag.registrate.util.entry.BlockEntry;
@@ -26,7 +24,6 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
 import net.neoforged.neoforge.client.model.generators.ModelFile;
-import oshi.jna.platform.windows.NtDll;
 
 import static com.palm3.createutils.CUMain.*;
 import static com.palm3.createutils.Helpers.cPlates;
@@ -145,7 +142,7 @@ public class CUBlocks {
 			.block("analog_redstone_inverter", AnalogInverterBlock::new)
 			.initialProperties(() -> Blocks.REPEATER)
 			.transform(axeOrPickaxe())
-			.blockstate((c, p) -> {
+			.blockstate((c, p) -> {//todo inverter blockstate
 				ModelFile m =p.models().withExistingParent(c.getName(), ResourceLocation.fromNamespaceAndPath("create", "block/diodes/latch_on")).renderType("cutout");
 				p.getVariantBuilder(c.getEntry()).forAllStates(state -> ConfiguredModel.builder().modelFile(m).build());
 			})
@@ -161,10 +158,13 @@ public class CUBlocks {
 			.build()
 			.register();
 
-	public static final BlockEntry<RedstoneGateBlock> REDSTONE_GATE = CU_REGISTRATE
-			.block("redstone_gate", RedstoneGateBlock::new)
+	public static final BlockEntry<PulseCounterBlock> PULSE_COUNTER = CU_REGISTRATE
+			.block("pulse_counter", PulseCounterBlock::new)
 			.initialProperties(() -> Blocks.REPEATER)
-			.simpleItem()
+			.blockstate((c,p) -> {})  //todo pulse counter blockstate and model
+			.item()
+			.model((c,p) ->{})
+			.build()
 			.register();
 
     public static void register() {}
