@@ -1,11 +1,12 @@
 package com.palm3.createutils.content.items.screwdriver;
 
-import com.mojang.logging.LogUtils;
+import com.google.common.collect.ImmutableList;
 import com.palm3.createutils.foundation.items.IFilterSelector;
-import com.palm3.createutils.foundation.items.ksvb_modifier.IKSVBModifier;
+import com.palm3.createutils.foundation.items.svb_modifier.ISVBMMouseInteraction;
+import com.palm3.createutils.foundation.items.svb_modifier.ISVBModifier;
+import com.palm3.createutils.foundation.items.svb_modifier.SVBMClientEvents;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import net.createmod.catnip.lang.FontHelper;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -21,9 +22,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.NotNull;
@@ -32,7 +30,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 import java.util.List;
 
 @ParametersAreNonnullByDefault
-public class ScrewdriverItem extends Item implements IFilterSelector, IKSVBModifier {
+public class ScrewdriverItem extends Item implements IFilterSelector, ISVBModifier {
 
     public ScrewdriverItem(Properties properties) {
         super(properties);
@@ -50,8 +48,20 @@ public class ScrewdriverItem extends Item implements IFilterSelector, IKSVBModif
 
         BlockEntity clickedBE = context.getLevel().getBlockEntity(context.getClickedPos());
 
-        if (clickedBE instanceof SmartBlockEntity sbe && IKSVBModifier.hasBehaviour(sbe))
-            return setTargetBlock(context);  // For compatibility with IKSVBModifier
+        if (clickedBE instanceof SmartBlockEntity sbe) {
+            ImmutableList<ISVBMMouseInteraction> modifiers = SVBMClientEvents.getModifiers();
+            if (modifiers != null) {
+                for (ISVBMMouseInteraction modifier : modifiers) {
+                    if (modifier.getModifier().hasBehaviour(sbe))
+                        return setTargetBlock(context);
+                    /*
+                        For compatibility with SVBModifier.
+                        If looking at a target BE (valid for the modifier), set the block.
+                        The eventual shift call is already checked in SVBMClientEvents.
+                     */
+                }
+            }
+        }
 
         Block clickedBlock = context.getLevel().getBlockState(context.getClickedPos()).getBlock();
         return player.isShiftKeyDown() && !IFilterSelector.implementsUseItemOn(clickedBlock.getClass()) ? IFilterSelector.setTargetBlockTo(context, Blocks.AIR) : setTargetBlock(context);

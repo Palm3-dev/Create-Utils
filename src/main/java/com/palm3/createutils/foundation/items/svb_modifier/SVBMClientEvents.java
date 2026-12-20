@@ -1,5 +1,6 @@
 package com.palm3.createutils.foundation.items.svb_modifier;
 
+import com.google.common.collect.ImmutableList;
 import com.mojang.logging.LogUtils;
 import com.palm3.createutils.foundation.items.svb_modifier.implementations.KSVBModifier;
 import com.palm3.createutils.foundation.items.svb_modifier.implementations.NoGuiSVBModifier;
@@ -13,6 +14,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
+import org.jetbrains.annotations.Nullable;
 import oshi.annotation.concurrent.Immutable;
 
 import java.util.HashMap;
@@ -60,6 +62,16 @@ public final class SVBMClientEvents {
      */
     public static void registerModifier(Supplier<ISVBMMouseInteraction> modifierSupplier) {
         MODIFIERS.put(modifierSupplier, null);
+    }
+
+    /**
+     * @return A list (immutable) of all the registered modifiers, implementing {@link ISVBMMouseInteraction}.
+     * {@code null} if the method is called when the level doesn't exist as specified in {@link #isInWorld()}.
+     */
+    public static @Nullable ImmutableList<ISVBMMouseInteraction> getModifiers() {
+        if (!isInWorld())
+            return null;
+        return ImmutableList.copyOf(MODIFIERS.values());
     }
 
     @SubscribeEvent

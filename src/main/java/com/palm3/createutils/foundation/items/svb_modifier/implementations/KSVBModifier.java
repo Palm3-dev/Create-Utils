@@ -1,5 +1,6 @@
 package com.palm3.createutils.foundation.items.svb_modifier.implementations;
 
+import com.mojang.logging.LogUtils;
 import com.palm3.createutils.foundation.items.svb_modifier.ISVBMMouseInteraction;
 import com.palm3.createutils.foundation.items.svb_modifier.ISVBModifier;
 import com.palm3.createutils.foundation.items.svb_modifier.SVBMClientEvents;
@@ -117,10 +118,7 @@ public class KSVBModifier extends SVBModifier<KineticScrollValueBehaviour> imple
         if (player.getCooldowns().isOnCooldown(itemInHand))
             return true;
 
-        // Not looking at value box
-        if (getBehaviour() == null || !ISVBMMouseInteraction.isLookingAtBox(player, getBehaviour()))
-            return false;
-
+        // No value box check
         reverseDirection();
 
         ClientLevel cLevel = Minecraft.getInstance().level;
