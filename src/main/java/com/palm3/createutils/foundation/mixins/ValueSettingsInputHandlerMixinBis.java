@@ -1,6 +1,10 @@
 package com.palm3.createutils.foundation.mixins;
 
+import com.google.common.collect.ImmutableList;
 import com.palm3.createutils.config.CUConfigs;
+import com.palm3.createutils.foundation.items.svb_modifier.ISVBMMouseInteraction;
+import com.palm3.createutils.foundation.items.svb_modifier.SVBMClientEvents;
+import com.palm3.createutils.foundation.items.svb_modifier.implementations.KSVBModifier;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -12,9 +16,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import static com.palm3.createutils.foundation.items.ksvb_modifier.IKSVBModifier.hasBehaviour;
-
-// Disables the scroll value screen opening when condition are met (set in configs).
+// Disables the kinetic scroll value screen opening when condition are met (set in configs).
 
 @Mixin(targets = "com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsInputHandler")
 public abstract class ValueSettingsInputHandlerMixinBis {
@@ -25,20 +27,28 @@ public abstract class ValueSettingsInputHandlerMixinBis {
             cancellable = true
     )
     private static void canInteract(Player player, CallbackInfoReturnable<Boolean> cir) {
+        if (!CUConfigs.server().disableKineticScrollValues.get())
+            return;
+
         Minecraft mc = Minecraft.getInstance();
         ClientLevel cLevel = mc.level;
-
-        if (!(mc.hitResult instanceof BlockHitResult hitResult))
-            return;
 
         if (cLevel == null)
             return;
 
-        BlockEntity clickedBE = cLevel.getBlockEntity(hitResult.getBlockPos());
-
-        if (!(clickedBE instanceof SmartBlockEntity sbe) || !hasBehaviour(sbe))
+        if (!(mc.hitResult instanceof BlockHitResult hitResult))
             return;
 
-        cir.setReturnValue(!CUConfigs.server().disableKineticScrollValues.get());
+        BlockEntity clickedBE = cLevel.getBlockEntity(hitResult.getBlockPos());
+
+        if (clickedBE instanceof SmartBlockEntity sbe) {
+            ImmutableList<ISVBMMouseInteraction> modifiers = SVBMClientEvents.getModifiers();
+            if (modifiers != null) {
+                for (ISVBMMouseInteraction modifier : modifiers) {
+                    if (modifier.getModifier() instanceof KSVBModifier ksvbm && ksvbm.hasBehaviour(sbe))
+                        cir.setReturnValue(false);
+                }
+            }
+        }
     }
 }

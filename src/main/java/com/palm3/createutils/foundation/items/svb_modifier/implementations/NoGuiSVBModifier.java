@@ -85,7 +85,7 @@ public class NoGuiSVBModifier extends SVBModifier<NoGuiScrollValueBehaviour> imp
 
     @Override
     public boolean canDisableScroll() {
-        return true;  // Never open this scroll value.
+        return hasBehaviour(getBlockEntity());  // Never open this scroll value if looked be implements behaviour.
     }
 
     @Override

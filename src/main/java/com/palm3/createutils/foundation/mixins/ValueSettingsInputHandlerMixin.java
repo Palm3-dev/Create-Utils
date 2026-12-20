@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-// Disables the scroll value screen opening when condition are met (see IKSVBModifier.canDisableScroll()).
+// Disables the scroll value screen opening when condition are met (see SVBMClientEvents.shouldDisableScroll()).
 
 @Mixin(targets = "com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsInputHandler")
 public abstract class ValueSettingsInputHandlerMixin {
