@@ -1,6 +1,6 @@
 package com.palm3.createutils.foundation.mixins;
 
-import com.palm3.createutils.foundation.items.ksvb_modifier.IKSVBModifier;
+import com.palm3.createutils.foundation.items.svb_modifier.SVBMClientEvents;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -18,7 +18,7 @@ public abstract class ValueSettingsInputHandlerMixin {
             cancellable = true
     )
     private static void canInteract(Player player, CallbackInfoReturnable<Boolean> cir) {
-        if (IKSVBModifier.canDisableScroll()) {
+        if (SVBMClientEvents.shouldDisableScroll()) {
             cir.setReturnValue(false);
         }
     }
