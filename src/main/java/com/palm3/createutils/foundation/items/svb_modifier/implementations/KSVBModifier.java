@@ -100,7 +100,12 @@ public class KSVBModifier extends SVBModifier<KineticScrollValueBehaviour> imple
     public boolean canDisableScroll() {
         if (getImplementorItemInHand() == null)
             return false;
-        return hasBehaviour(getBlockEntity());
+        Player player = Minecraft.getInstance().player;
+        if (player == null)
+            return false;
+        if (getBehaviour() == null)
+            return false;
+        return hasBehaviour(getBlockEntity()) && ISVBMMouseInteraction.isLookingAtBox(player, getBehaviour());
     }
 
     @Override

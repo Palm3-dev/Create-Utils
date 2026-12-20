@@ -6,6 +6,7 @@ import com.palm3.createutils.foundation.items.svb_modifier.ISVBModifier;
 import com.palm3.createutils.foundation.items.svb_modifier.SVBMClientEvents;
 import com.palm3.createutils.foundation.items.svb_modifier.SVBModifier;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsPacket;
+import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.NotNull;
 
@@ -85,7 +86,12 @@ public class NoGuiSVBModifier extends SVBModifier<NoGuiScrollValueBehaviour> imp
 
     @Override
     public boolean canDisableScroll() {
-        return hasBehaviour(getBlockEntity());  // Never open this scroll value if looked be implements behaviour.
+        Player player = Minecraft.getInstance().player;
+        if (player == null)
+            return false;
+        if (getBehaviour() == null)
+            return false;
+        return hasBehaviour(getBlockEntity()) && ISVBMMouseInteraction.isLookingAtBox(player, getBehaviour());  // Never open this scroll value if looked be implements behaviour.
     }
 
     @Override
