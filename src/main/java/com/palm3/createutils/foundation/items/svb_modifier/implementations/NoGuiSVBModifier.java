@@ -22,7 +22,20 @@ public class NoGuiSVBModifier extends SVBModifier<NoGuiScrollValueBehaviour> imp
         NoGuiScrollValueBehaviour ngsvb = (NoGuiScrollValueBehaviour) ctx.svb();
         int currentValue = ngsvb.getValue();
         int step = ctx.step();
-        return ctx.increment() ? (currentValue + step) : (currentValue - step);  // Auto clamped by behaviour.
+        int newValue = ctx.increment() ? (currentValue + step) : (currentValue - step);
+
+        // Fix to avoid 1 -> 33 and do 1 -> 32 instead (with hypothetical step of 32)
+        if (step != 1 && (currentValue == 1 || currentValue == -1)) {
+            if (ctx.increment())
+                newValue--;
+            else
+                newValue++;
+        }
+
+        // Remove 0 if not allowed.
+        if (newValue == 0 && !ngsvb.allowsZero())
+            newValue = ctx.increment() ? newValue + 1 : newValue - 1;
+        return newValue;  // Auto clamped by behaviour.
     };
 
     /**
