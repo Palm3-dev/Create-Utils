@@ -1,0 +1,82 @@
+package com.palm3.createutils.foundation.items.svb_modifier.implementations;
+
+import com.palm3.createutils.foundation.block_entities.behaviour.NoGuiScrollValueBehaviour;
+import com.palm3.createutils.foundation.items.svb_modifier.ISVBMMouseInteraction;
+import com.palm3.createutils.foundation.items.svb_modifier.ISVBModifier;
+import com.palm3.createutils.foundation.items.svb_modifier.SVBMClientEvents;
+import com.palm3.createutils.foundation.items.svb_modifier.SVBModifier;
+import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsPacket;
+import net.minecraft.world.entity.player.Player;
+import org.jetbrains.annotations.NotNull;
+
+import javax.annotation.Nullable;
+import java.util.function.Function;
+
+public class NoGuiSVBModifier extends SVBModifier<NoGuiScrollValueBehaviour> implements ISVBMMouseInteraction {
+
+    /**
+     * Default implementation for {@link ISVBModifier#getNewValue(ISVBModifier.ModifyContext)}, registered in {@link #create()}
+     * method.
+     */
+    public static final Function<ISVBModifier.ModifyContext, Integer> DEFAULT_NEW_VALUE_GETTER = ctx -> {
+        NoGuiScrollValueBehaviour ngsvb = (NoGuiScrollValueBehaviour) ctx.svb();
+        int currentValue = ngsvb.getValue();
+        int step = ctx.step();
+        return ctx.increment() ? (currentValue + step) : (currentValue - step);  // Auto clamped by behaviour.
+    };
+
+    /**
+     * Constructs a modifier with parameters:
+     * <pre>{@code
+     *                  NoGuiScrollValueBehaviour.class,
+     *                  NoGuiScrollValueBehaviour.TYPE,
+     *                  Integer.MAX_VALUE,
+     *                  false  // Any item is valid, even AIR.
+     *              }
+     * </pre>
+     */
+    protected NoGuiSVBModifier() {
+        super(NoGuiScrollValueBehaviour.class, NoGuiScrollValueBehaviour.TYPE, Integer.MAX_VALUE, false);  // Max value depends on behaviour instance.
+    }
+
+    /**
+     * Creates a new modifier instance and registers this custom value getter {@link #DEFAULT_NEW_VALUE_GETTER}
+     * in {@link ISVBModifier}.
+     * @return A new instance of this modifier.
+     * {@code null} if when called world doesn't exist, as defined in {@link SVBMClientEvents#isInWorld()}.
+     */
+    public static @Nullable NoGuiSVBModifier create() {
+        if (!SVBMClientEvents.isInWorld())
+            return null;
+        ISVBModifier.FunctionsRegister.registerCustomValueGetter(
+                new ISVBModifier.FunctionsRegister.Behaviour(NoGuiScrollValueBehaviour.class, NoGuiScrollValueBehaviour.TYPE),
+                DEFAULT_NEW_VALUE_GETTER
+        );
+        return new NoGuiSVBModifier();
+    }
+
+    @Override
+    protected ValueSettingsPacket getServerPacket(NoGuiScrollValueBehaviour ngsvb) {
+        return ngsvb.getValueSettingsPacket();
+    }
+
+    @Override
+    public void modifyScrollValueOnClient(int newValue, boolean playSound) {
+        NoGuiScrollValueBehaviour ngsvb = getBehaviour();  // null if on server.
+        if (ngsvb == null)
+            return;
+        ngsvb.setValue(newValue);  // Client wants actual value, not capped to the max for every scroll value row.
+        if (playSound)
+            playScrollSound(newValue, ngsvb.getCurrentMaxValue());  // Only difference from super is the max value.
+    }
+
+    @Override
+    public boolean canDisableScroll() {
+        return true;  // Never open this scroll value.
+    }
+
+    @Override
+    public @NotNull SVBModifier<?> getModifier() {
+        return this;
+    }
+}
