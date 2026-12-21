@@ -110,7 +110,7 @@ public interface ISVBMMouseInteraction {
 
         if (getModifier().tryUpdateServer(getModifier().getBlockEntity(), cLevel)) {
             player.getCooldowns().addCooldown(stackInHand.getItem(), 5);  // Avoids multiple consecutive changes
-            return true;  // Avoids block breaking
+            return true;  // Avoids block interaction
         }
         return false;
     }
