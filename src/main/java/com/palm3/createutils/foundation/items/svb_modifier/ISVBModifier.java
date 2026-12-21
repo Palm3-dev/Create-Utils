@@ -24,9 +24,9 @@ public interface ISVBModifier {
          * @param getterFunction The new value getter function that will be applied for the specified behaviour.
          */
         public static void registerCustomValueGetter(Behaviour behaviour, Function<ISVBModifier.ModifyContext, Integer> getterFunction) {
-            if (CUSTOM_GETTERS.containsKey(behaviour))
-                throw new IllegalArgumentException("The scroll value behaviour class '" + behaviour + "' is already registered!");
-            CUSTOM_GETTERS.put(behaviour, getterFunction);
+            if (!CUSTOM_GETTERS.containsKey(behaviour)) {
+                CUSTOM_GETTERS.put(behaviour, getterFunction);
+            }
         }
 
         /**
