@@ -1,5 +1,6 @@
 package com.palm3.createutils.foundation.items.svb_modifier;
 
+import com.simibubi.create.AllKeys;
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -62,7 +63,7 @@ public interface ISVBMMouseInteraction {
                 ISVBModifier.getNewValueOrDefault(stackInHand.getItem(), new ISVBModifier.ModifyContext(
                         svb,
                         scrollUp,
-                        player.isShiftKeyDown() ? 32 : 1
+                        AllKeys.altDown() ? 1024 : AllKeys.ctrlDown() ? 128 : AllKeys.shiftDown() ? 32 : 1
                 )),
                 true
         );
