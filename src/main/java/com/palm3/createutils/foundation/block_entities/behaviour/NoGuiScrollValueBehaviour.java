@@ -23,8 +23,6 @@ public class NoGuiScrollValueBehaviour extends ScrollValueBehaviour {
     public static final BehaviourType<NoGuiScrollValueBehaviour> TYPE = new BehaviourType<>();
 
     protected final String clipboardKey;
-    protected final int min;
-    protected final int max;
     protected final boolean allowsZero;
     protected final String valueNbtTagName;
     protected final int netId;
@@ -32,12 +30,10 @@ public class NoGuiScrollValueBehaviour extends ScrollValueBehaviour {
     protected NoGuiScrollValueBehaviour(Builder builder) {
         super(builder.label, builder.sbe, builder.slot);
         clipboardKey = builder.clipboardKey;
-        this.min = builder.min;
-        this.max = builder.max;
         allowsZero = builder.allowsZero;
         valueNbtTagName = builder.valueNbtTagName;
         netId = builder.netId;
-        super.between(this.min, this.max);
+        super.between(builder.min, builder.max);
     }
 
     public ValueSettingsPacket getValueSettingsPacket() {
@@ -79,10 +75,7 @@ public class NoGuiScrollValueBehaviour extends ScrollValueBehaviour {
     }
 
     /**
-     * Behaves similarly to the {@code super} method, but clamps the values inside
-     * this class max and min, set in constructor.
-     * This implies that you cannot set a value bigger than the max value given when
-     * instantiating this class, and the same applies for the minimum.
+     * Behaves similarly to the {@code super} method.
      * If the current value is outside the new extremes, it sets it to the nearest extreme.
      * @param min The minimum value.
      * @param max The maximum value.
@@ -90,15 +83,11 @@ public class NoGuiScrollValueBehaviour extends ScrollValueBehaviour {
      */
     @Override
     public ScrollValueBehaviour between(int min, int max) {
-        int newMin = Math.max(min, this.min);
-        int newMax = Math.min(max, this.max);
-        super.between(newMin, newMax);
-        if (value < newMin) {
-            value = newMin;
-            blockEntity.setChanged();
-        } else if (value > newMax) {
-            value = newMax;
-            blockEntity.setChanged();
+        super.between(min, max);
+        if (value < min) {
+            setValue(min);
+        } else if (value > max) {
+            setValue(max);
         }
         return this;
     }
@@ -182,14 +171,12 @@ public class NoGuiScrollValueBehaviour extends ScrollValueBehaviour {
         }
 
         /**
-         * Sets the maximum allowed extremes for the scroll value.
-         * This cannot be modified even with {@link #between(int, int)}.
-         * You can set values inside this range, but not outside.
-         * @param min The maximum minimum value allowed. Included.
-         * @param max The maximum, maximum value allowed. Included.
+         * Sets the maximum and the minimum value for the scroll value.
+         * @param min The minimum value. Included.
+         * @param max The maximum value. Included.
          * @return This builder instance.
          */
-        public Builder withMaxExtremes(int min, int max) {
+        public Builder between(int min, int max) {
             this.min = min;
             this.max = max;
             return this;
@@ -208,6 +195,7 @@ public class NoGuiScrollValueBehaviour extends ScrollValueBehaviour {
         /**
          * @param valueNbtTagName The NBT tag name the value of this behaviour
          *                        will be saved with in the BE.
+         *                        <b>Important:</b> pay attention and don't use the same NBT tag for other tags!
          *                        Default is {@code NoGuiScrollValue}.
          * @return This builder instance.
          */
