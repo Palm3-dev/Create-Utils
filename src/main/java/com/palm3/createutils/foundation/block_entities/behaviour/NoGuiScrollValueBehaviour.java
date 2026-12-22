@@ -1,6 +1,7 @@
 package com.palm3.createutils.foundation.block_entities.behaviour;
 
 import com.google.common.collect.ImmutableList;
+import com.palm3.createutils.foundation.items.svb_modifier.implementations.NoGuiSVBModifier;
 import com.simibubi.create.AllKeys;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.*;
@@ -11,6 +12,8 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
@@ -26,6 +29,7 @@ public class NoGuiScrollValueBehaviour extends ScrollValueBehaviour {
     protected final int netId;
     protected final String valueNbtTagName;
     protected final boolean allowsZero;
+    protected boolean beingModifiedOnClient = false;
 
     protected NoGuiScrollValueBehaviour(Builder builder) {
         super(builder.label, builder.sbe, builder.slot);
@@ -57,7 +61,20 @@ public class NoGuiScrollValueBehaviour extends ScrollValueBehaviour {
 
     @Override
     public void read(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
-        value = nbt.getInt(valueNbtTagName);
+        /*
+            Necessary because when the SBE is ticked it updates itself and syncs the client value
+            (the one the player is modifying) of this scroll behaviour to the server value.
+            What we want is the client being different from the server and being
+            the new value that will be applied when NoGuiSVBModifier.tryUpdateServer(...) is called.
+            This requires correct setting of beingModifiedOnClient with provided method.
+
+            CONDITIONS:
+            If on server (clientPacket == false) -> update value on the server (always). Value comes from packet.
+            If on client -> if being modified, don't update with server value.
+                         -> if not being modified, update with server value.
+         */
+        if (!clientPacket || !beingModifiedOnClient)
+            value = nbt.getInt(valueNbtTagName);
     }
 
     /**
@@ -74,6 +91,20 @@ public class NoGuiScrollValueBehaviour extends ScrollValueBehaviour {
      */
     public int getCurrentMaxValue() {
         return super.max;
+    }
+
+    /**
+     * Sets if this behaviour is being modified on the client via {@link NoGuiSVBModifier#modifyScrollValueOnClient(int, boolean)}.
+     * This will prevent the scroll value to be updated from the server
+     * resetting the client displayed value, so the player can modify the value
+     * and then apply it with
+     * {@link NoGuiSVBModifier#tryUpdateServer(BlockEntity, Level)}.
+     * <br>
+     * See this class {@link #read(CompoundTag, HolderLookup.Provider, boolean)} method for some more info.
+     * @param value The boolean value.
+     */
+    public void setModifiedOnClient(boolean value) {
+        beingModifiedOnClient = value;
     }
 
     //===== VALUE SETTINGS =====

@@ -8,6 +8,8 @@ import com.palm3.createutils.foundation.items.svb_modifier.SVBModifier;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsPacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
@@ -79,9 +81,18 @@ public class NoGuiSVBModifier extends SVBModifier<NoGuiScrollValueBehaviour> imp
         NoGuiScrollValueBehaviour ngsvb = getBehaviour();  // null if on server.
         if (ngsvb == null)
             return;
+        ngsvb.setModifiedOnClient(true);  // Avoid client value update.
         ngsvb.setValue(newValue);  // Client wants actual value, not capped to the max for every scroll value row.
         if (playSound)
             playScrollSound(newValue, ngsvb.getCurrentMaxValue());  // Only difference from super is the max value.
+    }
+
+    @Override
+    public boolean tryUpdateServer(BlockEntity be, @NotNull Level level) {
+        boolean superResult = super.tryUpdateServer(be, level);
+        if (superResult && getBehaviour() != null)
+            getBehaviour().setModifiedOnClient(false);  // Now can update again when value is set.
+        return superResult;
     }
 
     @Override
