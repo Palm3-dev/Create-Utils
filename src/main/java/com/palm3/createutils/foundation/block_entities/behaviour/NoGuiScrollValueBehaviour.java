@@ -23,30 +23,16 @@ public class NoGuiScrollValueBehaviour extends ScrollValueBehaviour {
     public static final BehaviourType<NoGuiScrollValueBehaviour> TYPE = new BehaviourType<>();
 
     protected final String clipboardKey;
-    protected final boolean allowsZero;
-    protected final String valueNbtTagName;
     protected final int netId;
+    protected final String valueNbtTagName;
+    protected final boolean allowsZero;
 
     protected NoGuiScrollValueBehaviour(Builder builder) {
         super(builder.label, builder.sbe, builder.slot);
         clipboardKey = builder.clipboardKey;
-        allowsZero = builder.allowsZero;
-        valueNbtTagName = builder.valueNbtTagName;
         netId = builder.netId;
-        super.between(builder.min, builder.max);
-    }
-
-    public ValueSettingsPacket getValueSettingsPacket() {
-        return new ValueSettingsPacket(
-                getPos(),
-                value > 0 ? 1 : 0,  // Row 0 is negative. Row are never shown anyway.
-                Math.abs(value),  // Requires absolute value, direction (sign) determined above with row index. Should cap automatically in bounds.
-                null,
-                null,
-                Direction.UP,
-                AllKeys.ctrlDown(),
-                this.netId()
-        );
+        valueNbtTagName = builder.valueNbtTagName;
+        allowsZero = builder.allowsZero;
     }
 
     @Override
@@ -60,6 +46,11 @@ public class NoGuiScrollValueBehaviour extends ScrollValueBehaviour {
     }
 
     @Override
+    public int netId() {
+        return netId;
+    }
+
+    @Override
     public void write(CompoundTag nbt, HolderLookup.Provider registries, boolean clientPacket) {
         nbt.putInt(valueNbtTagName, value);
     }
@@ -69,27 +60,35 @@ public class NoGuiScrollValueBehaviour extends ScrollValueBehaviour {
         value = nbt.getInt(valueNbtTagName);
     }
 
-    @Override
-    public int netId() {
-        return netId;
+    /**
+     * @return {@code true} if the behaviour allows zero as a value.
+     */
+    public boolean allowsZero() {
+        return allowsZero;
     }
 
     /**
-     * Behaves similarly to the {@code super} method.
-     * If the current value is outside the new extremes, it sets it to the nearest extreme.
-     * @param min The minimum value.
-     * @param max The maximum value.
-     * @return This instance.
+     * @return The current maximum value of this behaviour.
+     * Can be different from the one this instance has been created with if
+     * modified with {@link #between(int, int)}.
      */
-    @Override
-    public ScrollValueBehaviour between(int min, int max) {
-        super.between(min, max);
-        if (value < min) {
-            setValue(min);
-        } else if (value > max) {
-            setValue(max);
-        }
-        return this;
+    public int getCurrentMaxValue() {
+        return super.max;
+    }
+
+    //===== VALUE SETTINGS =====
+
+    public ValueSettingsPacket getValueSettingsPacket() {
+        return new ValueSettingsPacket(
+                getPos(),
+                value > 0 ? 1 : 0,  // Row 0 is negative. Row are never shown anyway.
+                Math.abs(value),  // Requires absolute value, direction (sign) determined above with row index. Should cap automatically in bounds.
+                null,
+                null,
+                Direction.UP,
+                AllKeys.ctrlDown(),
+                this.netId()
+        );
     }
 
     @Override
@@ -112,23 +111,7 @@ public class NoGuiScrollValueBehaviour extends ScrollValueBehaviour {
 
     @Override
     public ValueSettings getValueSettings() {
-        return new ValueSettings(value < 0 ? 0 : 1, Math.abs(value));
-    }
-
-    /**
-     * @return The current maximum value of this behaviour.
-     * Can be different from the one this instance has been created with if
-     * modified with {@link #between(int, int)}.
-     */
-    public int getCurrentMaxValue() {
-        return super.max;
-    }
-
-    /**
-     * @return {@code true} if the behaviour allows zero as a value.
-     */
-    public boolean allowsZero() {
-        return allowsZero;
+        return new ValueSettings(value > 0 ? 1 : 0, Math.abs(value));
     }
 
     public static class Builder {
@@ -137,13 +120,10 @@ public class NoGuiScrollValueBehaviour extends ScrollValueBehaviour {
         private final ValueBoxTransform slot;
 
         private Component label = Component.literal("No Gui Scroll Value");
-        private String clipboardKey = "NoGuiScrollDefaultClipboardKey";
-        private int min = Integer.MIN_VALUE;
-        private int max = Integer.MAX_VALUE;
-        private boolean allowsZero = false;
+        private String clipboardKey = "NoGuiScrollClipboardKey";
         private String valueNbtTagName = "NoGuiScrollValue";
-        private int netId = 0;
-
+        private int netId = 1;
+        private boolean allowsZero = false;
 
         public Builder(SmartBlockEntity sbe, ValueBoxTransform slot) {
             this.sbe = sbe;
@@ -162,23 +142,11 @@ public class NoGuiScrollValueBehaviour extends ScrollValueBehaviour {
 
         /**
          * @param clipboardKey The clipboard key this behaviour will use.
-         *                     Default is {@code NoGuiScrollDefaultClipboardKey}.
+         *                     Default is {@code NoGuiScrollClipboardKey}.
          * @return This builder instance.
          */
         public Builder clipboardKey(String clipboardKey) {
             this.clipboardKey = clipboardKey;
-            return this;
-        }
-
-        /**
-         * Sets the maximum and the minimum value for the scroll value.
-         * @param min The minimum value. Included.
-         * @param max The maximum value. Included.
-         * @return This builder instance.
-         */
-        public Builder between(int min, int max) {
-            this.min = min;
-            this.max = max;
             return this;
         }
 
@@ -197,6 +165,7 @@ public class NoGuiScrollValueBehaviour extends ScrollValueBehaviour {
          *                        will be saved with in the BE.
          *                        <b>Important:</b> pay attention and don't use the same NBT tag for other tags!
          *                        Default is {@code NoGuiScrollValue}.
+         *                        Create default should be {@code ScrollValue} for every behaviour.
          * @return This builder instance.
          */
         public Builder withNbtTag(String valueNbtTagName) {
@@ -208,7 +177,7 @@ public class NoGuiScrollValueBehaviour extends ScrollValueBehaviour {
          * @param netId The network ID of this behaviour.
          *              <b>Important:</b> if you have a BE with more behaviours,
          *              it's vital to set a different ID for each one, otherwise values
-         *              will have strange behaviours!
+         *              will have strange behaviours! All Create behaviours should use 0, this default is 1.
          * @return This builder instance.
          */
         public Builder netId(int netId) {
