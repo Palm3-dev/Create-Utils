@@ -1,5 +1,6 @@
 package com.palm3.createutils.foundation.block_entities.diodes;
 
+import com.palm3.createutils.foundation.TickWaiter;
 import com.palm3.createutils.foundation.blocks.diodes.CustomDiodeBlock;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -12,6 +13,11 @@ import net.minecraft.world.level.block.state.BlockState;
 public abstract class CustomDiodeBlockEntity extends SmartBlockEntity {
 
     private final boolean onlyDigital;
+    private final TickWaiter waiter = new TickWaiter(20, () -> {
+        if (level == null)
+            throw new IllegalStateException("Level is null!");
+        return level;
+    });
 
     protected int previousInPower = 0;
     /**
@@ -20,8 +26,6 @@ public abstract class CustomDiodeBlockEntity extends SmartBlockEntity {
      * For normal use this variable <b>should not be directly modified,</b> use the signal handling methods instead.
      */
     protected int outPower = 0;
-    private long signalStartTicks = 0;
-    private long signalLength = 0;
     private boolean turnOffAfterDelay = true;
 
     /**
@@ -70,7 +74,7 @@ public abstract class CustomDiodeBlockEntity extends SmartBlockEntity {
         boolean powering = cdb.getCurrentOutputSignal(thisState) > 0;
 
         // If it's powering (has output) and time passed, turn off.
-        if (powering && turnOffAfterDelay && level.getGameTime() - signalStartTicks >= signalLength) {
+        if (powering && turnOffAfterDelay && waiter.isValidTick()) {
             outPower = 0;
             level.neighborChanged(thisPos, thisState.getBlock(), thisPos);  // Update power level to match outPower.
         }
@@ -125,8 +129,7 @@ public abstract class CustomDiodeBlockEntity extends SmartBlockEntity {
         if (level == null)
             return;
 
-        signalStartTicks = level.getGameTime();
-        signalLength = duration;
+        waiter.setWaitTicks(duration);
         this.turnOffAfterDelay = turnOffAfterDelay;
         outPower = powerLevel;
         BlockState thisState = level.getBlockState(worldPosition);
@@ -156,7 +159,7 @@ public abstract class CustomDiodeBlockEntity extends SmartBlockEntity {
      */
     protected void stopSignal() {
         turnOffAfterDelay = true;
-        signalLength = 0;
+        waiter.setWaitTicks(0);
     }
 
     /**
