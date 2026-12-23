@@ -1,13 +1,17 @@
 package com.palm3.createutils.content.blocks.diodes.pulse_counter;
 
+import com.palm3.createutils.config.CUConfigs;
 import com.palm3.createutils.foundation.CyclingValue;
+import com.palm3.createutils.foundation.block_entities.behaviour.NoGuiScrollValueBehaviour;
 import com.palm3.createutils.foundation.block_entities.diodes.CustomDiodeBlockEntity;
 import com.palm3.createutils.foundation.blocks.diodes.BiInputDiodeBlock;
 import com.palm3.createutils.foundation.blocks.diodes.CustomDiodeBlock;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollOptionBehaviour;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -15,11 +19,12 @@ import java.util.List;
 
 public class PulseCounterBlockEntity extends CustomDiodeBlockEntity {
 
-    public long targetPulses = 5;
-    public ReachAction reachAction = ReachAction.TURN_ON;
-    private long countedPulses = 0;
+    private int countedPulses = 0;
 
     private final CyclingValue powerLevel = new CyclingValue(0, 15, CyclingValue.Mode.MAX_THEN_DECREMENT);  // Fallback mode value
+
+    private ScrollOptionBehaviour<ReachAction> reachActionScroll;
+    private NoGuiScrollValueBehaviour targetPulsesScroll;
 
     public PulseCounterBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state, true);
@@ -27,51 +32,72 @@ public class PulseCounterBlockEntity extends CustomDiodeBlockEntity {
 
     @Override
     public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+        reachActionScroll = new ScrollOptionBehaviour<>(
+                ReachAction.class,
+                Component.translatable("block.create_utils.pulse_counter.reach_action"),
+                this,
+                new PulseCounterValueBoxes.ReachAction()
+        );
+        reachActionScroll.withCallback(i -> {
+            // Do full reset if mode changed
+            stopSignal();  //todo make better and dont always reset
+            countedPulses = 0;  // Auto calls setChanged()
+        });
 
+        targetPulsesScroll = new NoGuiScrollValueBehaviour.Builder(this, new PulseCounterValueBoxes.TargetPulses())
+                .setLabel(Component.translatable("block.create_utils.pulse_counter.target_pulses"))
+                .allowZero(false)
+                .withNbtTag("TargetPulsesScroll")
+                .clipboardKey("TargetPulses")
+                .build();
+        targetPulsesScroll.between(1, CUConfigs.server().logistic.maxPulseCounterPulses.get());
+
+
+        behaviours.add(reachActionScroll);
+        behaviours.add(targetPulsesScroll);
     }
 
     @Override
     public void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+        tag.putInt("CountedPulses", countedPulses);
         super.write(tag, registries, clientPacket);
-        tag.putLong("TargetPulses", targetPulses);
-        tag.putString("ReachAction", getReachAction());
-        tag.putLong("CountedPulses", countedPulses);
     }
 
     @Override
     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+        countedPulses = tag.getInt("CountedPulses");
         super.read(tag, registries, clientPacket);
-        targetPulses = tag.getLong("TargetPulses");
-        setReachAction(tag.getString("ReachAction"));
-        countedPulses = tag.getLong("CountedPulses");
-        powerLevel.set(outPower);
     }
 
     @Override
     public void tick() {
-        if (level == null)
+        // Causes a client/server scroll value max value de-sync if config change but works, sooo...
+        targetPulsesScroll.setValue(Math.clamp(targetPulsesScroll.getValue(), 1, CUConfigs.server().logistic.maxPulseCounterPulses.get()));
+
+        if (level == null || level.isClientSide)
             return;
         if (!(getBlockState().getBlock() instanceof BiInputDiodeBlock bidb))
             return;
         BlockState thisState = getBlockState();
         BlockPos thisPos = getBlockPos();
         if (bidb.getLeftInputSignal(level, thisState, thisPos) > 0 || bidb.getRightInputSignal(level, thisState, thisPos) > 0) {
-            stopSignal();  // Resets if ReachAction.TURN_ON
+            countedPulses = 0;
+            stopSignal();  // Resets if ReachAction.TURN_ON todo add locking behaviour
+            setChanged();
         }
 
         super.tick();
-        if (powerLevel.get() != outPower)
-            powerLevel.set(outPower);
+        if (powerLevel.get() != getOutPower())
+            powerLevel.set(getOutPower());
     }
 
     @Override
     protected void onPowered(CustomDiodeBlock thisBlock, BlockState thisState) {
-        countedPulses++;
-        if (countedPulses == targetPulses) {
+        if (++countedPulses >= targetPulsesScroll.getValue()) {
             performReachAction(thisBlock.getCurrentOutputSignal(thisState) > 0);
             countedPulses = 0;
+            setChanged();
         }
-        setChanged();
     }
 
     @Override
@@ -80,7 +106,7 @@ public class PulseCounterBlockEntity extends CustomDiodeBlockEntity {
     }
 
     protected void performReachAction(boolean hasOutPower) {
-        switch (reachAction) {
+        switch (reachActionScroll.get()) {
             case SEND_PULSE -> startSignal(15, 2);
             case SWITCH_STATE -> {
                 if (hasOutPower)
@@ -92,13 +118,5 @@ public class PulseCounterBlockEntity extends CustomDiodeBlockEntity {
             case JUMP_TO_15_THEN_DECREMENT_TO_0 -> startSignal(powerLevel.updateAndGet(CyclingValue.Mode.MAX_THEN_DECREMENT));
             case INCREMENT_TO_15_THEN_DECREMENT_TO_0 -> startSignal(powerLevel.updateAndGet(CyclingValue.Mode.INCREMENT_THEN_DECREMENT));
         }
-    }
-
-    protected String getReachAction() {
-        return reachAction.toString().toLowerCase();
-    }
-
-    protected void setReachAction(String reachAction) {
-        this.reachAction = ReachAction.valueOf(reachAction.toUpperCase());
     }
 }
