@@ -170,6 +170,14 @@ public class CyclingValue {
         this.mode = mode;
     }
 
+    /**
+     * Sets if the value is incrementing or decrementing.
+     * @param value The boolean value.
+     */
+    public void setIncrementing(boolean value) {
+        incrementing = value;
+    }
+
     public enum Mode {
         /**
          * The value will be incremented and will drop to the set minimum when maximum value is reached.
