@@ -6,7 +6,7 @@
 		"2": "block/redstone_torch",
 		"3": "create_utils:block/diodes/pulse_counter/on_no_in",
 		"6": "create:block/diodes/brass_diode_base",
-		"particle": "block/redstone_torch"
+		"particle": "create:block/diodes/brass_diode_base"
 	},
 	"elements": [
 		{

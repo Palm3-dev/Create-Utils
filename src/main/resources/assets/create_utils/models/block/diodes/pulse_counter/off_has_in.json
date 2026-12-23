@@ -5,7 +5,8 @@
 	"textures": {
 		"6": "create:block/diodes/brass_diode_base",
 		"7": "create_utils:block/diodes/pulse_counter/off_has_in",
-		"torch": "block/redstone_torch_off"
+		"torch": "block/redstone_torch_off",
+		"particle": "create:block/diodes/brass_diode_base"
 	},
 	"elements": [
 		{
