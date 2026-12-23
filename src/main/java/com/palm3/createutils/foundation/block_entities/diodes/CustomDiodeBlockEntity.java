@@ -1,6 +1,6 @@
 package com.palm3.createutils.foundation.block_entities.diodes;
 
-import com.palm3.createutils.foundation.TickWaiter;
+import com.palm3.createutils.foundation.level_ticks.TickWaiter;
 import com.palm3.createutils.foundation.blocks.diodes.CustomDiodeBlock;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -19,14 +19,8 @@ public abstract class CustomDiodeBlockEntity extends SmartBlockEntity {
         return level;
     });
 
-    protected int previousInPower = 0;
-    /**
-     * Internally used for signal calculations in this class methods such, for example in {@link #startSignal(int, int, boolean)}.
-     * <b>Only modify this variable if you know what you are doing.</b> Reading is obviously not a problem.
-     * For normal use this variable <b>should not be directly modified,</b> use the signal handling methods instead.
-     */
-    protected int outPower = 0;
-    private boolean turnOffAfterDelay = true;
+    private int previousInPower = 0;
+    private boolean turnOffAfterDelay = false;  // Goddamn set to false otherwise on world load sets power to 0 on first tick.
 
     /**
      * SBE is {@link SmartBlockEntity}.
@@ -46,23 +40,21 @@ public abstract class CustomDiodeBlockEntity extends SmartBlockEntity {
 
     @Override
     public void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
-        tag.putInt("OutPower", outPower);
         tag.putInt("PreviousInPower", previousInPower);
+        super.write(tag, registries, clientPacket);
     }
 
     @Override
     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
-        outPower = tag.getInt("OutPower");
         previousInPower = tag.getInt("PreviousInPower");
+        super.read(tag, registries, clientPacket);
     }
 
     @Override
     public void tick() {
         super.tick();
 
-        if (level == null)
+        if (level == null || level.isClientSide)
             return;
 
         BlockPos thisPos = getBlockPos();
@@ -75,8 +67,7 @@ public abstract class CustomDiodeBlockEntity extends SmartBlockEntity {
 
         // If it's powering (has output) and time passed, turn off.
         if (powering && turnOffAfterDelay && waiter.isValidTick()) {
-            outPower = 0;
-            level.neighborChanged(thisPos, thisState.getBlock(), thisPos);  // Update power level to match outPower.
+            level.setBlockAndUpdate(thisPos, thisState.setValue(CustomDiodeBlock.OUTPUT_POWER, 0));
         }
 
         int currentInPower = cdb.getInputSignal(level, thisState, thisPos);
@@ -86,12 +77,15 @@ public abstract class CustomDiodeBlockEntity extends SmartBlockEntity {
             if (currentInPower == 0)  // Changed to 0, unpowered.
                 onUnpowered(cdb, thisState);
             else onPowered(cdb, thisState);  // Changed power level or from 0.
+            setChanged();
         } else if (currentInPower > 0 && previousInPower == 0) {  // If digital, detect if became powered...
             previousInPower = currentInPower;
             onPowered(cdb, thisState);
+            setChanged();
         } else if (currentInPower == 0 && previousInPower > 0) {  // ...or became unpowered.
             previousInPower = 0;
             onUnpowered(cdb, thisState);
+            setChanged();
         }
     }
 
@@ -128,13 +122,9 @@ public abstract class CustomDiodeBlockEntity extends SmartBlockEntity {
     protected void startSignal(int powerLevel, int duration, boolean turnOffAfterDelay) {
         if (level == null)
             return;
-
         waiter.setWaitTicks(duration);
         this.turnOffAfterDelay = turnOffAfterDelay;
-        outPower = powerLevel;
-        BlockState thisState = level.getBlockState(worldPosition);
-        Block thisBlock = thisState.getBlock();
-        level.neighborChanged(getBlockPos(), thisBlock, getBlockPos());  // Update block that will get power from outPower value.
+        level.setBlockAndUpdate(getBlockPos(), getBlockState().setValue(CustomDiodeBlock.OUTPUT_POWER, powerLevel));
     }
 
     /**
@@ -160,12 +150,13 @@ public abstract class CustomDiodeBlockEntity extends SmartBlockEntity {
     protected void stopSignal() {
         turnOffAfterDelay = true;
         waiter.setWaitTicks(0);
+        // Auto turns off in tick()
     }
 
     /**
-     * @return The current output power saved in the block entity.
+     * @return The current output power saved in the block state.
      */
     public int getOutPower() {
-        return outPower;
+        return getBlockState().getValue(CustomDiodeBlock.OUTPUT_POWER);
     }
 }

@@ -10,7 +10,7 @@ import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
-public abstract class BiInputDiodeBlock extends CustomDiodeBlock{
+public abstract class BiInputDiodeBlock extends CustomDiodeBlock {
     /*
         Block in-game representation (from above):
 
@@ -63,7 +63,4 @@ public abstract class BiInputDiodeBlock extends CustomDiodeBlock{
         BlockPos rightPos = thisPos.relative(rightSide);
         return level.getSignal(rightPos, rightSide);
     }
-
-    @Override
-    protected abstract int getOutputSignal(BlockState thisState, BlockPos thisPos, Level levelKinda);
 }

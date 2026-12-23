@@ -13,6 +13,7 @@ import net.minecraft.world.level.block.SupportType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
@@ -128,45 +129,11 @@ public abstract class CustomDiodeBlock extends HorizontalDirectionalBlock implem
     }
 
     /**
-     * <b>This may get {@link Override}</b>
-     * <br>
-     * This method may be overridden to return custom output values.
-     * @param thisState The current diode block state.
-     * @param thisPos The current world position of this diode.
-     * @param level Instance of level.
-     * @return The signal that this diode <b>should</b> output on the facing direction.
-     * To externally update the power level, send an update to this block via {@link Level#neighborChanged(BlockPos, Block, BlockPos)}.
-     */
-    protected int getOutputSignal(BlockState thisState, BlockPos thisPos, Level level) {
-        return getInputSignal(level, thisState, thisPos);
-    }
-
-    /**
      * @param thisState The current diode block state.
      * @return The current output power of the diode.
      */
     public final int getCurrentOutputSignal(BlockState thisState) {
         return thisState.getValue(OUTPUT_POWER);
-    }
-
-    /**
-     * Updates the diode power.
-     * Sets {@link #OUTPUT_POWER} to the value returned by {@link #getOutputSignal(BlockState, BlockPos, Level)}
-     * if they are different. Called in {@link #neighborChanged(BlockState, Level, BlockPos, Block, BlockPos, boolean)}.
-     * @param thisState The current diode state.
-     * @param level The level instance.
-     * @param thisPos The current diode world position.
-     * @param flags The flags for world block changes, see {@link Block} for the list.
-     */
-    protected void updatePower(BlockState thisState, Level level, BlockPos thisPos, int flags) {
-        int targetOutPower = getOutputSignal(thisState, thisPos, level);
-        if (thisState.getValue(OUTPUT_POWER) != targetOutPower) {
-            level.setBlock(
-                    thisPos,
-                    thisState.setValue(OUTPUT_POWER, targetOutPower),
-                    flags
-            );
-        }
     }
 
     @Override
@@ -182,14 +149,11 @@ public abstract class CustomDiodeBlock extends HorizontalDirectionalBlock implem
 
     @Override
     protected void neighborChanged(BlockState thisState, Level level, BlockPos thisPos, Block block, BlockPos fromPos, boolean isMoving) {
-        if (!verifySurvive(thisState, level, thisPos))
-            return;
-        updatePower(thisState, level, thisPos, Block.UPDATE_ALL);
+        verifySurvive(thisState, level, thisPos);
     }
 
     @Override
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean isMoving) {
-        this.updatePower(state, level, pos, Block.UPDATE_CLIENTS);
         this.updateNeighborsInFront(level, pos, state);
     }
 
