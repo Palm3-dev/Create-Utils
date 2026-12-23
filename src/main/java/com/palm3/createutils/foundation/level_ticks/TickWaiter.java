@@ -1,4 +1,4 @@
-package com.palm3.createutils.foundation;
+package com.palm3.createutils.foundation.level_ticks;
 
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
@@ -11,9 +11,9 @@ import java.util.function.Supplier;
  */
 
 public class TickWaiter {
-    private final Supplier<@NotNull Level> levelSupplier;
-    private long defaultWaitTicks;
-    private long lastTick = 0;
+    protected final Supplier<@NotNull Level> levelSupplier;
+    protected long defaultWaitTicks;
+    protected long lastTick = 0;
 
     public TickWaiter(long defaultWaitTicks, Supplier<@NotNull Level> levelSupplier) {
         this.levelSupplier = levelSupplier;
