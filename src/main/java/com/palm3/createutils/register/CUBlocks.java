@@ -6,6 +6,7 @@ import com.palm3.createutils.content.blocks.adjustable_speed_controller.compact.
 import com.palm3.createutils.content.blocks.diodes.AnalogInverterBlock;
 import com.palm3.createutils.content.blocks.diodes.pulse_counter.PulseCounterBlock;
 import com.palm3.createutils.content.blocks.state_observer.StateObserverBlock;
+import com.palm3.createutils.foundation.blocks.diodes.CustomDiodeBlock;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.foundation.data.SharedProperties;
@@ -168,10 +169,23 @@ public class CUBlocks {
 			.block("pulse_counter", PulseCounterBlock::new)
 			.initialProperties(() -> Blocks.REPEATER)
 			.blockstate((c,p) -> {
-				ModelFile off = p.models().getExistingFile(modRes("block/diodes/pulse_counter/off"));
-				ModelFile on = p.models().getExistingFile(modRes("block/diodes/pulse_counter/on"));
+				ModelFile offNoIn = p.models().getExistingFile(modRes("block/diodes/pulse_counter/off_no_in"));
+				ModelFile onNoIn = p.models().getExistingFile(modRes("block/diodes/pulse_counter/on_no_in"));
+				ModelFile offHasIn = p.models().getExistingFile(modRes("block/diodes/pulse_counter/off_has_in"));
+				ModelFile onHasIn = p.models().getExistingFile(modRes("block/diodes/pulse_counter/on_has_in"));
 				p.getVariantBuilder(c.get()).forAllStates(state -> {
-					ModelFile model = state.getValue(PulseCounterBlock.OUTPUT_POWER) > 0 ? on : off;
+					boolean powering = state.getValue(PulseCounterBlock.OUTPUT_POWER) > 0;
+					boolean powered = state.getValue(CustomDiodeBlock.HAS_INPUT_POWER);
+					ModelFile model;
+
+					if (powered && powering)
+						model = onHasIn;
+					else if (powered && !powering)
+						model = offHasIn;
+					else if (!powered && powering)
+						model = onNoIn;
+					else model = offNoIn;
+
 					int yRot = switch (state.getValue(PulseCounterBlock.H_FACING)) {
                         case SOUTH -> 180;
                         case EAST -> 90;

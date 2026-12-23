@@ -13,10 +13,7 @@ import net.minecraft.world.level.block.SupportType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.BlockSetType;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
-import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.block.state.properties.*;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.event.EventHooks;
@@ -31,6 +28,7 @@ public abstract class CustomDiodeBlock extends HorizontalDirectionalBlock implem
 
     public static final IntegerProperty OUTPUT_POWER = BlockStateProperties.POWER;
     public static final DirectionProperty H_FACING = HorizontalDirectionalBlock.FACING;
+    public static final BooleanProperty HAS_INPUT_POWER = BlockStateProperties.POWERED;
     public static final VoxelShape SHAPE = Block.box(0.0f, 0.0f, 0.0f, 16.0f, 2.0f, 16.0f);
 
     protected CustomDiodeBlock(Properties properties) {
@@ -38,12 +36,13 @@ public abstract class CustomDiodeBlock extends HorizontalDirectionalBlock implem
         registerDefaultState(defaultBlockState()
                 .setValue(OUTPUT_POWER, 0)
                 .setValue(H_FACING, Direction.NORTH)
+                .setValue(HAS_INPUT_POWER, false)
         );
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(H_FACING, OUTPUT_POWER);
+        builder.add(H_FACING, OUTPUT_POWER, HAS_INPUT_POWER);
     }
 
     @Override
@@ -53,7 +52,15 @@ public abstract class CustomDiodeBlock extends HorizontalDirectionalBlock implem
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return defaultBlockState().setValue(H_FACING, context.getHorizontalDirection());
+        Direction hFacing = context.getHorizontalDirection();
+        BlockPos clickedPos = context.getClickedPos();
+        Level level = context.getLevel();
+        Direction inputSide = hFacing.getOpposite();
+        BlockPos backPos = clickedPos.relative(inputSide);
+        boolean hasInput = level.getSignal(backPos, inputSide) > 0;
+        return defaultBlockState()
+                .setValue(H_FACING, hFacing)
+                .setValue(HAS_INPUT_POWER, hasInput);
     }
 
     @Override
@@ -150,6 +157,9 @@ public abstract class CustomDiodeBlock extends HorizontalDirectionalBlock implem
     @Override
     protected void neighborChanged(BlockState thisState, Level level, BlockPos thisPos, Block block, BlockPos fromPos, boolean isMoving) {
         verifySurvive(thisState, level, thisPos);
+        boolean hasInput = getInputSignal(level, thisState, thisPos) > 0;
+        if (thisState.getValue(HAS_INPUT_POWER) != hasInput)
+            level.setBlockAndUpdate(thisPos, thisState.setValue(HAS_INPUT_POWER, hasInput));
     }
 
     @Override

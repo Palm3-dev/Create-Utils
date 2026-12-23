@@ -1,11 +1,10 @@
 {
-	"format_version": "26.3",
 	"credit": "Made with Blockbench",
 	"parent": "block/block",
 	"render_type": "cutout",
 	"textures": {
 		"2": "block/redstone_torch",
-		"3": "create_utils:block/diodes/pulse_counter/on",
+		"3": "create_utils:block/diodes/pulse_counter/on_has_in",
 		"6": "create:block/diodes/brass_diode_base",
 		"particle": "block/redstone_torch"
 	},

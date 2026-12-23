@@ -2,7 +2,7 @@
 	"format_version": "26.3",
 	"credit": "Made with Blockbench",
 	"textures": {
-		"biscroll_indicator": "create_utils:block/diodes/pulse_counter/off"
+		"biscroll_indicator": "create_utils:block/diodes/pulse_counter/off_no_in"
 	},
 	"elements": [
 		{
