@@ -39,9 +39,15 @@ public class PulseCounterBlockEntity extends CustomDiodeBlockEntity {
                 new PulseCounterValueBoxes.ReachAction()
         );
         reachActionScroll.withCallback(i -> {
-            // Do full reset if mode changed
-            stopSignal();  //todo make better and dont always reset
-            countedPulses = 0;  // Auto calls setChanged()
+            switch (reachActionScroll.get()) {  // Current action
+                case SEND_PULSE -> {
+                    stopSignal();
+                    countedPulses = 0;  // Behaviour auto calls setChanged()
+                }
+                case JUMP_TO_15_THEN_DECREMENT_TO_0 -> powerLevel.setIncrementing(false);
+                case INCREMENT_TO_15_THEN_JUMP_TO_0 -> powerLevel.setIncrementing(true);
+                default -> {}
+            }
         });
 
         targetPulsesScroll = new NoGuiScrollValueBehaviour.Builder(this, new PulseCounterValueBoxes.TargetPulses())
@@ -51,7 +57,6 @@ public class PulseCounterBlockEntity extends CustomDiodeBlockEntity {
                 .clipboardKey("TargetPulses")
                 .build();
         targetPulsesScroll.between(1, CUConfigs.server().logistic.maxPulseCounterPulses.get());
-
 
         behaviours.add(reachActionScroll);
         behaviours.add(targetPulsesScroll);
@@ -72,6 +77,7 @@ public class PulseCounterBlockEntity extends CustomDiodeBlockEntity {
     @Override
     public void tick() {
         // Causes a client/server scroll value max value de-sync if config change but works, sooo...
+        // Also doesn't work if max gets incremented (until world reload).
         targetPulsesScroll.setValue(Math.clamp(targetPulsesScroll.getValue(), 1, CUConfigs.server().logistic.maxPulseCounterPulses.get()));
 
         if (level == null || level.isClientSide)
@@ -80,13 +86,30 @@ public class PulseCounterBlockEntity extends CustomDiodeBlockEntity {
             return;
         BlockState thisState = getBlockState();
         BlockPos thisPos = getBlockPos();
+
+        // Pause counter
         if (bidb.getLeftInputSignal(level, thisState, thisPos) > 0 || bidb.getRightInputSignal(level, thisState, thisPos) > 0) {
-            countedPulses = 0;
-            stopSignal();  // Resets if ReachAction.TURN_ON todo add locking behaviour
-            setChanged();
+            // Works as reset if TURN_ON mode...
+            if (reachActionScroll.get() == ReachAction.TURN_ON) {
+                stopSignal();
+                countedPulses = 0;
+                setChanged();
+                return;
+            }
+
+            // Otherwise pause counter
+            if (getOutPower() > 0) {
+                // Lock on
+                startSignal(getOutPower());
+            } else {
+                // Lock off
+                stopSignal();
+            }
+            return;
         }
 
-        super.tick();
+        super.tick();  // Do after eventual pause
+
         if (powerLevel.get() != getOutPower())
             powerLevel.set(getOutPower());
     }
