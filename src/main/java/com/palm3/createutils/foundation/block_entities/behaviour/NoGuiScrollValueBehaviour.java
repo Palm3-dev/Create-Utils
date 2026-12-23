@@ -37,6 +37,8 @@ public class NoGuiScrollValueBehaviour extends ScrollValueBehaviour {
         netId = builder.netId;
         valueNbtTagName = builder.valueNbtTagName;
         allowsZero = builder.allowsZero;
+        if (!allowsZero)
+            setValue(1);
     }
 
     @Override
@@ -182,7 +184,9 @@ public class NoGuiScrollValueBehaviour extends ScrollValueBehaviour {
         }
 
         /**
-         * Sets if the scroll value should allow zero as a value.
+         * Sets if the scroll value should allow zero as a value (disabled by default).
+         * The scroll value will be set to 1 when created if this is {@code true},
+         * instead of the default init value 0.
          * @param allowsZero The value, {@code true} or {@code false}.
          * @return This builder instance.
          */
