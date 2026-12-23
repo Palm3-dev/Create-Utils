@@ -1,0 +1,22 @@
+{
+	"format_version": "26.3",
+	"credit": "Made with Blockbench",
+	"textures": {
+		"biscroll_indicator": "create_utils:block/diodes/pulse_counter/off"
+	},
+	"elements": [
+		{
+			"name": "Light",
+			"from": [1.96875, 1.96875, 4.96875],
+			"to": [14.03125, 3, 11.03125],
+			"rotation": {"angle": 0, "axis": "y", "origin": [-1, 0, 0]},
+			"faces": {
+				"north": {"uv": [2, 5, 14, 6], "rotation": 180, "texture": "#biscroll_indicator"},
+				"east": {"uv": [13, 11, 14, 5], "rotation": 90, "texture": "#biscroll_indicator"},
+				"south": {"uv": [2, 10, 14, 11], "texture": "#biscroll_indicator"},
+				"west": {"uv": [2, 11, 3, 5], "rotation": 90, "texture": "#biscroll_indicator"},
+				"up": {"uv": [2, 5, 14, 11], "texture": "#biscroll_indicator"}
+			}
+		}
+	]
+}

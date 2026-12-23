@@ -38,7 +38,13 @@ public class CUIcons extends AllIcons {
             I_OR = next(),
             I_NOR = next(),
             I_XOR = next(),
-            I_XNOR = next();
+            I_XNOR = next(),
+            I_RISING_EDGE = next(),
+            I_FALLING_EDGE = newRow(),
+            I_INCREMENT_THEN_FALL = next(),
+            I_JUMP_THEN_DECREMENT = next(),
+            I_INCREMENT_THEN_DECREMENT = next(),
+            I_PULSE = next();
 
     private static CUIcons next() {
         return new CUIcons(++x, y);

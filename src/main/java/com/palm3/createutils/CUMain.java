@@ -4,6 +4,9 @@ import com.mojang.logging.LogUtils;
 import com.palm3.createutils.config.CUConfigs;
 import com.palm3.createutils.content.items.screwdriver.ScrewdriverItem;
 import com.palm3.createutils.content.items.screwdriver.ScrewdriverItemDecorator;
+import com.palm3.createutils.foundation.items.svb_modifier.SVBMClientEvents;
+import com.palm3.createutils.foundation.items.svb_modifier.implementations.KSVBModifier;
+import com.palm3.createutils.foundation.items.svb_modifier.implementations.NoGuiSVBModifier;
 import com.palm3.createutils.register.*;
 import com.simibubi.create.foundation.data.CreateRegistrate;
 import com.simibubi.create.foundation.item.ItemDescription;
@@ -17,6 +20,7 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModLoadingContext;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent;
 import org.slf4j.Logger;
 
@@ -29,6 +33,11 @@ public class CUMain {
     public static final CreateRegistrate CU_REGISTRATE = CreateRegistrate
             .create(MOD_ID).defaultCreativeTab((ResourceKey<CreativeModeTab>) null)
             .setTooltipModifierFactory(item -> new ItemDescription.Modifier(item, FontHelper.Palette.STANDARD_CREATE));
+
+    static {
+        SVBMClientEvents.registerModifier(KSVBModifier::create);
+        SVBMClientEvents.registerModifier(NoGuiSVBModifier::create);
+    }
 
     public CUMain(IEventBus modEventBus, ModContainer modContainer) {
         CU_REGISTRATE.registerEventListeners(modEventBus);
@@ -47,5 +56,10 @@ public class CUMain {
     @SubscribeEvent
     public static void registerItemDecorations(RegisterItemDecorationsEvent event) {
         event.register(CUItems.SCREWDRIVER, ScrewdriverItemDecorator.DECORATOR);
+    }
+
+    @SubscribeEvent
+    public static void clientInit(FMLClientSetupEvent event) {
+        CUPartialModels.init();
     }
 }

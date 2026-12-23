@@ -159,4 +159,17 @@ public abstract class CustomDiodeBlockEntity extends SmartBlockEntity {
     public int getOutPower() {
         return getBlockState().getValue(CustomDiodeBlock.OUTPUT_POWER);
     }
+
+    public interface IProgressBlockEntity {
+        /**
+         * @return The progress used by renderer and visual for the colour.
+         * The value should be in interval 0-1.
+         */
+        float getProgress();
+
+        /**
+         * @return The current state of the animation. See visual class for usage.
+         */
+        int getState();
+    }
 }

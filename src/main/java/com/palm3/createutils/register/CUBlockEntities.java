@@ -1,6 +1,8 @@
 package com.palm3.createutils.register;
 
 import com.palm3.createutils.content.blocks.adjustable_speed_controller.compact.AdjustableSpeedControllerCompactBlockEntity;
+import com.palm3.createutils.content.blocks.diodes.BiScrollDiodeRenderer;
+import com.palm3.createutils.content.blocks.diodes.BiScrollDiodeVisual;
 import com.palm3.createutils.content.blocks.diodes.pulse_counter.PulseCounterBlockEntity;
 import com.palm3.createutils.content.blocks.state_observer.StateObserverBlockEntity;
 import com.simibubi.create.content.kinetics.transmission.SplitShaftRenderer;
@@ -27,8 +29,9 @@ public class CUBlockEntities {
 
     public static final BlockEntityEntry<PulseCounterBlockEntity> PULSE_COUNTER_BE = CU_REGISTRATE
             .blockEntity("pulse_counter_be", PulseCounterBlockEntity::new)
+            .visual(() -> BiScrollDiodeVisual::new)
             .validBlock(CUBlocks.PULSE_COUNTER::get)
-            .renderer(() -> SmartBlockEntityRenderer::new)//todo modify renderer
+            .renderer(() -> BiScrollDiodeRenderer::new)
             .register();
 
 

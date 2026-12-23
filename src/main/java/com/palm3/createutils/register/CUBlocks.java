@@ -17,7 +17,11 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.datafix.fixes.BlockEntityCustomNameToComponentFix;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.AmethystBlock;
+import net.minecraft.world.level.block.AmethystClusterBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -27,6 +31,8 @@ import net.neoforged.neoforge.client.model.generators.ModelFile;
 
 import static com.palm3.createutils.CUMain.*;
 import static com.palm3.createutils.Helpers.cPlates;
+import static com.palm3.createutils.Helpers.modRes;
+import static com.simibubi.create.foundation.data.ModelGen.customItemModel;
 import static com.simibubi.create.foundation.data.TagGen.axeOrPickaxe;
 import static com.tterrag.registrate.providers.RegistrateRecipeProvider.has;
 
@@ -161,9 +167,22 @@ public class CUBlocks {
 	public static final BlockEntry<PulseCounterBlock> PULSE_COUNTER = CU_REGISTRATE
 			.block("pulse_counter", PulseCounterBlock::new)
 			.initialProperties(() -> Blocks.REPEATER)
-			.blockstate((c,p) -> {})  //todo pulse counter blockstate and model
+			.blockstate((c,p) -> {
+				ModelFile off = p.models().getExistingFile(modRes("block/diodes/pulse_counter/off"));
+				ModelFile on = p.models().getExistingFile(modRes("block/diodes/pulse_counter/on"));
+				p.getVariantBuilder(c.get()).forAllStates(state -> {
+					ModelFile model = state.getValue(PulseCounterBlock.OUTPUT_POWER) > 0 ? on : off;
+					int yRot = switch (state.getValue(PulseCounterBlock.H_FACING)) {
+                        case SOUTH -> 180;
+                        case EAST -> 90;
+                        case WEST -> 270;
+                        default -> 0;
+					};
+					return ConfiguredModel.builder().modelFile(model).rotationY(yRot).build();
+				});
+			})
 			.item()
-			.model((c,p) ->{})
+			.model((c,p) -> p.withExistingParent(c.getName(), modRes("block/diodes/pulse_counter/item")))
 			.build()
 			.register();
 

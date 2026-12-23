@@ -17,7 +17,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.List;
 
-public class PulseCounterBlockEntity extends CustomDiodeBlockEntity {
+public class PulseCounterBlockEntity extends CustomDiodeBlockEntity implements CustomDiodeBlockEntity.IProgressBlockEntity {
 
     private int countedPulses = 0;
 
@@ -141,5 +141,15 @@ public class PulseCounterBlockEntity extends CustomDiodeBlockEntity {
             case JUMP_TO_15_THEN_DECREMENT_TO_0 -> startSignal(powerLevel.updateAndGet(CyclingValue.Mode.MAX_THEN_DECREMENT));
             case INCREMENT_TO_15_THEN_DECREMENT_TO_0 -> startSignal(powerLevel.updateAndGet(CyclingValue.Mode.INCREMENT_THEN_DECREMENT));
         }
+    }
+
+    @Override
+    public float getProgress() {
+        return (float) getState() / 15;
+    }
+
+    @Override
+    public int getState() {
+        return getBlockState().getValue(PulseCounterBlock.OUTPUT_POWER);
     }
 }
