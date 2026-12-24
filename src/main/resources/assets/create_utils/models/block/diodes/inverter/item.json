@@ -1,0 +1,175 @@
+{
+	"format_version": "26.3",
+	"credit": "Made with Blockbench",
+	"parent": "minecraft:block/cross",
+	"ambientocclusion": false,
+	"render_type": "cutout",
+	"textures": {
+		"3": "create_utils:block/diodes/inverter/on_no_in",
+		"4": "create:block/diodes/brass_diode_base",
+		"particle": "create:block/diodes/brass_diode_base",
+		"top": "block/redstone_torch",
+		"torch": "block/redstone_torch_off",
+		"2_1": "create_utils:block/diodes/rose_quartz"
+	},
+	"elements": [
+		{
+			"name": "circuit",
+			"from": [0, 0, 0],
+			"to": [16, 2, 16],
+			"faces": {
+				"north": {"uv": [0, 0, 16, 2], "texture": "#4"},
+				"east": {"uv": [14, 0, 16, 16], "rotation": 270, "texture": "#3"},
+				"south": {"uv": [0, 0, 16, 2], "texture": "#4"},
+				"west": {"uv": [0, 0, 2, 16], "rotation": 90, "texture": "#3"},
+				"up": {"uv": [0, 0, 16, 16], "texture": "#3"},
+				"down": {"uv": [0, 0, 16, 16], "texture": "#4"}
+			}
+		},
+		{
+			"name": "Front Torch",
+			"from": [6, 2, 1],
+			"to": [10, 8, 3],
+			"rotation": {"angle": 0, "axis": "y", "origin": [8, 8, 7]},
+			"faces": {
+				"north": {"uv": [6, 5, 10, 11], "texture": "#top"},
+				"south": {"uv": [6, 5, 10, 11], "texture": "#top"}
+			}
+		},
+		{
+			"name": "Front Torch",
+			"from": [7, 2, 0],
+			"to": [9, 8, 4],
+			"rotation": {"angle": 0, "axis": "y", "origin": [8, 8, 7]},
+			"faces": {
+				"east": {"uv": [6, 5, 10, 11], "texture": "#top"},
+				"west": {"uv": [6, 5, 10, 11], "texture": "#top"}
+			}
+		},
+		{
+			"name": "Front Torch Top",
+			"from": [7, 6, 1],
+			"to": [9, 7, 3],
+			"rotation": {"angle": 0, "axis": "y", "origin": [8, 8, 7]},
+			"faces": {
+				"up": {"uv": [7, 6, 9, 8], "texture": "#top"}
+			}
+		},
+		{
+			"name": "Front Torch",
+			"from": [6, 2, 11],
+			"to": [10, 8, 13],
+			"rotation": {"angle": 0, "axis": "y", "origin": [8, 8, 17]},
+			"faces": {
+				"north": {"uv": [6, 5, 10, 11], "texture": "#torch"},
+				"south": {"uv": [6, 5, 10, 11], "texture": "#torch"}
+			}
+		},
+		{
+			"name": "Front Torch",
+			"from": [7, 2, 10],
+			"to": [9, 8, 14],
+			"rotation": {"angle": 0, "axis": "y", "origin": [8, 8, 17]},
+			"faces": {
+				"east": {"uv": [6, 5, 10, 11], "texture": "#torch"},
+				"west": {"uv": [6, 5, 10, 11], "texture": "#torch"}
+			}
+		},
+		{
+			"name": "Front Torch Top",
+			"from": [7, 6, 11],
+			"to": [9, 7, 13],
+			"rotation": {"angle": 0, "axis": "y", "origin": [8, 8, 17]},
+			"faces": {
+				"up": {"uv": [7, 6, 9, 8], "texture": "#torch"}
+			}
+		},
+		{
+			"name": "a",
+			"from": [5.8, 3, 7],
+			"to": [10.2, 10, 7],
+			"shade_direction_override": "up",
+			"rotation": {"angle": 45, "axis": "y", "origin": [8, 8, 7], "rescale": true},
+			"faces": {
+				"north": {"uv": [5.5, 6, 11.5, 13], "texture": "#2_1"},
+				"south": {"uv": [5.5, 6, 11.5, 13], "texture": "#2_1"}
+			}
+		},
+		{
+			"name": "b",
+			"from": [8, 3, 4.8],
+			"to": [8, 10, 9.2],
+			"shade_direction_override": "up",
+			"rotation": {"angle": 45, "axis": "y", "origin": [8, 8, 7], "rescale": true},
+			"faces": {
+				"east": {"uv": [5.5, 6, 11.5, 13], "texture": "#2_1"},
+				"west": {"uv": [5.5, 6, 11.5, 13], "texture": "#2_1"}
+			}
+		},
+		{
+			"name": "Base",
+			"from": [6, 2, 5],
+			"to": [10, 3, 9],
+			"rotation": {"angle": 0, "axis": "y", "origin": [7, 2, 6]},
+			"faces": {
+				"north": {"uv": [6, 5, 10, 6], "texture": "#3"},
+				"east": {"uv": [6, 5, 10, 6], "texture": "#3"},
+				"south": {"uv": [6, 5, 10, 6], "texture": "#3"},
+				"west": {"uv": [6, 8, 10, 9], "texture": "#3"},
+				"up": {"uv": [6, 5, 10, 9], "texture": "#3"},
+				"down": {"uv": [6, 5, 10, 9], "texture": "#3"}
+			}
+		}
+	],
+	"gui_light": "front",
+	"display": {
+		"thirdperson_righthand": {
+			"rotation": [67, 46, 0],
+			"translation": [0, 4, 0.25],
+			"scale": [0.45, 0.45, 0.45]
+		},
+		"gui": {
+			"rotation": [30, 45, 0],
+			"translation": [0, 2.5, 0],
+			"scale": [0.625, 0.625, 0.625]
+		},
+		"fixed": {
+			"rotation": [-90, 0, 0],
+			"translation": [0, 0, -5],
+			"scale": [0.5, 0.5, 0.5]
+		}
+	},
+	"groups": [
+		0,
+		{
+			"name": "Front Torch",
+			"origin": [8, 8, 7],
+			"scope": 0,
+			"color": 0,
+			"children": [1, 2, 3]
+		},
+		{
+			"name": "Back Torch",
+			"origin": [8, 8, 7],
+			"scope": 0,
+			"color": 0,
+			"children": [4, 5, 6]
+		},
+		{
+			"name": "Rose Quartz Base",
+			"origin": [8, 8, 8],
+			"scope": 0,
+			"color": 0,
+			"children": [
+				{
+					"name": "Quartz",
+					"origin": [8, 8, 8],
+					"scope": 0,
+					"color": 0,
+					"children": [7, 8]
+				},
+				9
+			]
+		}
+	]
+}

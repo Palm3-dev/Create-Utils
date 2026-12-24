@@ -149,9 +149,28 @@ public class CUBlocks {
 			.block("analog_redstone_inverter", AnalogInverterBlock::new)
 			.initialProperties(() -> Blocks.REPEATER)
 			.transform(axeOrPickaxe())
-			.blockstate((c, p) -> {//todo inverter blockstate
-				ModelFile m =p.models().withExistingParent(c.getName(), ResourceLocation.fromNamespaceAndPath("create", "block/diodes/latch_on")).renderType("cutout");
-				p.getVariantBuilder(c.getEntry()).forAllStates(state -> ConfiguredModel.builder().modelFile(m).build());
+			.blockstate((c, p) -> {
+				ModelFile offHasIn = p.models().getExistingFile(modRes("block/diodes/inverter/off_has_in"));
+				ModelFile onHasIn = p.models().getExistingFile(modRes("block/diodes/inverter/on_has_in"));
+				ModelFile onNoIn = p.models().getExistingFile(modRes("block/diodes/inverter/on_no_in"));
+				p.getVariantBuilder(c.getEntry()).forAllStates(state -> {
+					int outPower = state.getValue(AnalogInverterBlock.OUTPUT_POWER);
+					boolean hasInput = state.getValue(AnalogInverterBlock.HAS_INPUT_POWER);
+					int yRot = switch (state.getValue(AnalogInverterBlock.H_FACING)) {
+						case EAST -> 90;
+						case SOUTH -> 180;
+						case WEST -> 270;
+						default -> 0;
+					};
+					ModelFile model;
+					if (hasInput && outPower > 0)
+						model = onHasIn;
+					else if (!hasInput && outPower > 0)
+						model = onNoIn;
+					else  // hasInput && outPower == 0, both sides off cannot happen.
+						model = offHasIn;
+					return ConfiguredModel.builder().modelFile(model).rotationY(yRot).build();
+				});
 			})
 			.item()
 			.recipe((c, p) -> ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, c.get())
@@ -160,9 +179,10 @@ public class CUBlocks {
 					.define('c', Items.COMPARATOR)
 					.define('s', Helpers.neoTag("stones"))
 					.unlockedBy("has_comparator", has(Items.COMPARATOR))
-					.save(p)
-			)
+					.save(p))
+			.model((c, p) -> p.withExistingParent(c.getName(), modRes("block/diodes/inverter/item")))
 			.build()
+			.onRegisterAfter(Registries.ITEM, b -> ItemDescription.useKey(b.asItem(), "block.create_utils.analog_redstone_inverter"))
 			.register();
 
 	public static final BlockEntry<PulseCounterBlock> PULSE_COUNTER = CU_REGISTRATE
@@ -196,6 +216,17 @@ public class CUBlocks {
 				});
 			})
 			.item()
+			.recipe((c, p) -> ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, c.get())
+					.pattern(" q ")
+					.pattern("rbt")
+					.pattern("sss")
+					.define('q', AllItems.ROSE_QUARTZ)
+					.define('r', Items.REDSTONE)
+					.define('b', Helpers.cPlates("brass"))
+					.define('t', Items.REDSTONE_TORCH)
+					.define('s', Helpers.neoTag("stones"))
+					.unlockedBy("has_rose_quartz", has(AllItems.ROSE_QUARTZ))
+					.save(p))
 			.model((c,p) -> p.withExistingParent(c.getName(), modRes("block/diodes/pulse_counter/item")))
 			.build()
 			.register();

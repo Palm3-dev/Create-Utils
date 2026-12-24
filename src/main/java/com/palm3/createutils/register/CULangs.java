@@ -60,5 +60,18 @@ public class CULangs {
         add("block.create_utils.state_observer.tooltip.summary", "A powerful block state observer.");
         add("block.create_utils.state_observer.tooltip.condition1", "When right-clicked");
         add("block.create_utils.state_observer.tooltip.behaviour1", "Opens the configuration screen.");
+
+        // BLOCK, BLOCK_ITEM - Analog Redstone Inverter
+        add("block.create_utils.analog_redstone_inverter.tooltip.summary", "_Inverts_ the input redstone _power_ level.");
+
+        // BLOCK, BLOCK_ITEM - Pulse Counter
+        add("block.create_utils.pulse_counter.target_pulses", "Target Pulses");
+        add("block.create_utils.pulse_counter.reach_action", "Reach Action");
+        add("block.create_utils.pulse_counter.reach_action.turn_on", "Turn on");
+        add("block.create_utils.pulse_counter.reach_action.switch_state", "Switch state (0/15)");
+        add("block.create_utils.pulse_counter.reach_action.increment_15_then_0", "Rise then 0");
+        add("block.create_utils.pulse_counter.reach_action.increment_15_then_decrement_0", "Rise then fall");
+        add("block.create_utils.pulse_counter.reach_action.jump_15_then_decrement_0", "15 then fall");
+        add("block.create_utils.pulse_counter.reach_action.send_pulse", "Send pulse");
     }
 }
