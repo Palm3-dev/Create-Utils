@@ -3,13 +3,15 @@
   "package": "com.palm3.createutils.foundation.mixins",
   "compatibilityLevel": "JAVA_21",
   "refmap": "create_utils.refmap.json",
+  "plugin": "com.palm3.createutils.foundation.mixins.MixinPlugin",
   "mixins": [
-    "FilteringBehaviourMixin",
-    "CreativeMotorBlockEntityMixin"
+    "create.FilteringBehaviourMixin",
+    "create.CreativeMotorBlockEntityMixin",
+    "dndecor.DiagonalGirderWrenchedMixin"
   ],
   "client": [
-    "ValueSettingsInputHandlerMixin",
-    "ValueSettingsInputHandlerMixinBis"
+    "create.ValueSettingsInputHandlerMixin",
+    "create.ValueSettingsInputHandlerMixinBis"
   ],
   "minVersion": "0.8"
 }
