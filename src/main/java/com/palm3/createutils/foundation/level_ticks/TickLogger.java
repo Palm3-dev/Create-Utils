@@ -17,18 +17,23 @@ public class TickLogger extends TickWaiter {
     }
 
     public void logI(String format, Object... arguments) {
-        logger.info(format, arguments);
+        if (isValidTick())
+            logger.info(format, arguments);
     }
 
     public void logW(String format, Object... arguments) {
-        logger.warn(format, arguments);
+        if (isValidTick())
+            logger.warn(format, arguments);
     }
 
     public void logE(String format, Object... arguments) {
-        logger.error(format, arguments);
+        if (isValidTick())
+            logger.error(format, arguments);
     }
 
     public void levelInfo(String format, Object... arguments) {
+        if (!isValidTick())
+            return;
         if (levelSupplier.get().isClientSide)
             format = "CLIENT " + format;
         else
