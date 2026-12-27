@@ -1,4 +1,4 @@
-package com.palm3.createutils.foundation.mixins;
+package com.palm3.createutils.foundation.mixins.create;
 
 import com.palm3.createutils.foundation.items.IFilterSelector;
 import com.simibubi.create.content.logistics.filter.FilterItemStack;
@@ -21,7 +21,6 @@ public abstract class FilteringBehaviourMixin extends BlockEntityBehaviour {
     @Shadow private Predicate<ItemStack> predicate;
     @Shadow protected FilterItemStack filter;
     @Shadow public int count;
-    @Shadow public boolean upTo;
     @Shadow private Consumer<ItemStack> callback;
 
     public FilteringBehaviourMixin(SmartBlockEntity be) {

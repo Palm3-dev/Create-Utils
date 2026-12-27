@@ -1,4 +1,4 @@
-package com.palm3.createutils.foundation.mixins;
+package com.palm3.createutils.foundation.mixins.create;
 
 import com.simibubi.create.infrastructure.config.AllConfigs;
 import org.spongepowered.asm.mixin.Mixin;

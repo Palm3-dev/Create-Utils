@@ -1,4 +1,4 @@
-package com.palm3.createutils.foundation.mixins;
+package com.palm3.createutils.foundation.mixins.create;
 
 import com.palm3.createutils.foundation.items.svb_modifier.SVBMClientEvents;
 import net.minecraft.world.entity.player.Player;

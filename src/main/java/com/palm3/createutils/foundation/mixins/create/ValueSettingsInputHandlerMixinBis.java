@@ -1,4 +1,4 @@
-package com.palm3.createutils.foundation.mixins;
+package com.palm3.createutils.foundation.mixins.create;
 
 import com.google.common.collect.ImmutableList;
 import com.palm3.createutils.config.CUConfigs;
