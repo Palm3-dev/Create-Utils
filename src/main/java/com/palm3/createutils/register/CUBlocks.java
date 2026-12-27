@@ -2,6 +2,7 @@ package com.palm3.createutils.register;
 
 import com.palm3.createutils.Helpers;
 import com.palm3.createutils.config.CUStress;
+import com.palm3.createutils.content.blocks.RedstoneDiagonalGirderBlock;
 import com.palm3.createutils.content.blocks.adjustable_speed_controller.compact.AdjustableSpeedControllerCompactBlock;
 import com.palm3.createutils.content.blocks.diodes.AnalogInverterBlock;
 import com.palm3.createutils.content.blocks.diodes.pulse_counter.PulseCounterBlock;
@@ -18,12 +19,8 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.datafix.fixes.BlockEntityCustomNameToComponentFix;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.AmethystBlock;
-import net.minecraft.world.level.block.AmethystClusterBlock;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.MapColor;
@@ -228,6 +225,35 @@ public class CUBlocks {
 					.unlockedBy("has_rose_quartz", has(AllItems.ROSE_QUARTZ))
 					.save(p))
 			.model((c,p) -> p.withExistingParent(c.getName(), modRes("block/diodes/pulse_counter/item")))
+			.build()
+			.register();
+
+	public static final BlockEntry<RedstoneDiagonalGirderBlock> REDSTONE_DIAGONAL_GIRDER = CU_REGISTRATE
+			.block("redstone_diagonal_girder", RedstoneDiagonalGirderBlock::new)
+			.initialProperties(SharedProperties::softMetal)
+			.properties(p -> p.mapColor(MapColor.COLOR_GRAY).sound(SoundType.NETHERITE_BLOCK))
+			.blockstate((c, p) -> {
+				ModelFile blockUnpowered = p.models().getExistingFile(modRes("block/redstone_diagonal_girder/block"));
+				ModelFile blockUpUnpowered = p.models().getExistingFile(modRes("block/redstone_diagonal_girder/block_up"));
+				ModelFile blockPowered = p.models().getExistingFile(modRes("block/redstone_diagonal_girder/block_powered"));
+				ModelFile blockUpPowered = p.models().getExistingFile(modRes("block/redstone_diagonal_girder/block_up_powered"));
+				p.getVariantBuilder(c.get()).forAllStates(state -> {
+					ModelFile model;
+					if (state.getValue(RedstoneDiagonalGirderBlock.OUT_POWER) > 0)
+						model = state.getValue(RedstoneDiagonalGirderBlock.FACING_UP) ? blockUpPowered : blockPowered;
+					else model = state.getValue(RedstoneDiagonalGirderBlock.FACING_UP) ? blockUpUnpowered : blockUnpowered;
+
+					int yRot = switch (state.getValue(RedstoneDiagonalGirderBlock.H_FACING)) {
+						case NORTH -> 270;
+						case SOUTH -> 90;
+						case WEST -> 180;
+						default -> 0;
+					};
+					return ConfiguredModel.builder().modelFile(model).rotationY(yRot).build();
+				});
+			})
+			.item()
+			.model((c, p) -> p.blockItem(c::get, "/item"))
 			.build()
 			.register();
 
