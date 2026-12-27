@@ -26,9 +26,9 @@ import java.util.EnumSet;
 @ParametersAreNonnullByDefault
 public abstract class CustomDiodeBlock extends HorizontalDirectionalBlock implements IWrenchable {
 
-    public static final IntegerProperty OUTPUT_POWER = BlockStateProperties.POWER;
-    public static final DirectionProperty H_FACING = HorizontalDirectionalBlock.FACING;
-    public static final BooleanProperty HAS_INPUT_POWER = BlockStateProperties.POWERED;
+    public static final IntegerProperty OUTPUT_POWER = IntegerProperty.create("output_pwr", 0, 15);
+    public static final DirectionProperty H_FACING = BlockStateProperties.HORIZONTAL_FACING;
+    public static final BooleanProperty HAS_INPUT_POWER = BooleanProperty.create("has_input_pwr");
     public static final VoxelShape SHAPE = Block.box(0.0f, 0.0f, 0.0f, 16.0f, 2.0f, 16.0f);
 
     protected CustomDiodeBlock(Properties properties) {
