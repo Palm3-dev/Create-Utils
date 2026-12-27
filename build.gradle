@@ -24,6 +24,9 @@ sourceSets.main.resources {
     // Exclude common development only resources from finalized outputs
     exclude("**/*.bbmodel") // BlockBench project files
     exclude("src/generated/**/.cache") // datagen cache files
+    exclude("assets/create/*")
+    exclude("assets/minecraft/*")
+    exclude("assets/dndecor/*")
 }
 
 repositories {
@@ -173,8 +176,6 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
 sourceSets.main.resources.srcDir generateModMetadata
 // To avoid having to run "generateModMetadata" manually, make it run on every project reload
 neoForge.ideSyncTask generateModMetadata
-
-sourceSets.main.resources { exclude("assets/create/*") }
 
 // Example configuration to allow publishing using the maven-publish plugin
 publishing {
