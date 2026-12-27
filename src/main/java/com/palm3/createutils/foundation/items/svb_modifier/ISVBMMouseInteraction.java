@@ -1,5 +1,6 @@
 package com.palm3.createutils.foundation.items.svb_modifier;
 
+import com.palm3.createutils.foundation.mixins.create.ValueSettingsInputHandlerMixin;
 import com.simibubi.create.AllKeys;
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
 import net.minecraft.client.Minecraft;
@@ -140,7 +141,7 @@ public interface ISVBMMouseInteraction {
      * @return The method should return {@code true} when the scroll value can be disabled
      * (thus avoiding the screen opening), otherwise {@code false}.
      * An example usage in is mixins, with client events implementation, see in related classes.
-     * @see com.palm3.createutils.foundation.mixins.ValueSettingsInputHandlerMixin
+     * @see ValueSettingsInputHandlerMixin
      * @see SVBMClientEvents#shouldDisableScroll()
      */
     default boolean shouldDisableScroll() {

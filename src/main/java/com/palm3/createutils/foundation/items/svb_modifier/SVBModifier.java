@@ -1,5 +1,6 @@
 package com.palm3.createutils.foundation.items.svb_modifier;
 
+import com.palm3.createutils.foundation.mixins.create.ValueSettingsInputHandlerMixin;
 import com.simibubi.create.AllSoundEvents;
 import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BehaviourType;
@@ -226,7 +227,7 @@ public abstract class SVBModifier<SVB extends ScrollValueBehaviour> {
      * The method defines when the scroll value input screen should be disabled.
      * @return The method should return {@code true} when the scroll value can be disabled
      * (thus avoiding the screen opening), otherwise {@code false}.
-     * An example usage in is mixins, see {@link com.palm3.createutils.foundation.mixins.ValueSettingsInputHandlerMixin}.
+     * An example usage in is mixins, see {@link ValueSettingsInputHandlerMixin}.
      */
     public abstract boolean canDisableScroll();
 }

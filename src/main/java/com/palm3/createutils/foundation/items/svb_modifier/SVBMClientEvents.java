@@ -2,12 +2,10 @@ package com.palm3.createutils.foundation.items.svb_modifier;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.logging.LogUtils;
-import com.palm3.createutils.foundation.items.svb_modifier.implementations.KSVBModifier;
-import com.palm3.createutils.foundation.items.svb_modifier.implementations.NoGuiSVBModifier;
+import com.palm3.createutils.foundation.mixins.create.ValueSettingsInputHandlerMixin;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -15,7 +13,6 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import org.jetbrains.annotations.Nullable;
-import oshi.annotation.concurrent.Immutable;
 
 import java.util.HashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -41,7 +38,7 @@ public final class SVBMClientEvents {
 
     /**
      * @return If the scroll value behaviour (or an extending class) should
-     * be disabled. Used in mixins, see {@link com.palm3.createutils.foundation.mixins.ValueSettingsInputHandlerMixin}
+     * be disabled. Used in mixins, see {@link ValueSettingsInputHandlerMixin}
      * for an example.
      */
     public static boolean shouldDisableScroll() {
