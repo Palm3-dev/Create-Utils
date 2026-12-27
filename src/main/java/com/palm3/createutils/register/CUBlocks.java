@@ -18,6 +18,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
+import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.*;
@@ -30,7 +31,6 @@ import net.neoforged.neoforge.client.model.generators.ModelFile;
 import static com.palm3.createutils.CUMain.*;
 import static com.palm3.createutils.Helpers.cPlates;
 import static com.palm3.createutils.Helpers.modRes;
-import static com.simibubi.create.foundation.data.ModelGen.customItemModel;
 import static com.simibubi.create.foundation.data.TagGen.axeOrPickaxe;
 import static com.tterrag.registrate.providers.RegistrateRecipeProvider.has;
 
@@ -254,6 +254,22 @@ public class CUBlocks {
 			})
 			.item()
 			.model((c, p) -> p.blockItem(c::get, "/item"))
+			.build()
+			.register();
+
+	public static final BlockEntry<TransparentBlock> FULLY_TRANSPARENT_GLASS = CU_REGISTRATE
+			.block("fully_transparent_glass", TransparentBlock::new)
+			.initialProperties(() -> Blocks.GLASS)
+			.blockstate((c, p) -> p.simpleBlock(c.get(), p.models().getExistingFile(modRes("block/fully_transparent_glass"))))
+			.item()
+			.model((c, p) -> p.
+					withExistingParent(c.getName(), modRes("block/fully_transparent_glass"))
+					.texture("0", modRes("item/fully_transparent_glass"))
+					.renderType("translucent"))
+			.recipe((c, p) -> ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, c.get())
+					.requires(Items.GLASS)
+					.unlockedBy("has_glass", has(Items.GLASS))
+					.save(p))
 			.build()
 			.register();
 
