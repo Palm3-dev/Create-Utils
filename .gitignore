@@ -39,3 +39,6 @@ run/
 repo/
 !**/src/**/repo/
 /src/main/resources/assets/create/
+/tmp_packages_todos_and_bs/
+/src/main/resources/assets/minecraft/
+/src/main/resources/assets/dndecor/
