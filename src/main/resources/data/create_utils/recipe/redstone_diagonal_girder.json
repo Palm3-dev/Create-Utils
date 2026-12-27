@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "g": {
+      "item": "dndecor:diagonal_girder"
+    },
+    "r": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "pattern": [
+    " gr"
+  ],
+  "result": {
+    "count": 1,
+    "id": "create_utils:redstone_diagonal_girder"
+  }
+}
