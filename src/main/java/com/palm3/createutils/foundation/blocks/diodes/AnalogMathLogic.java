@@ -8,12 +8,32 @@ package com.palm3.createutils.foundation.blocks.diodes;
  */
 public final class AnalogMathLogic {
 
+    public static final int TRUE = 15;
+    public static final int FALSE = 0;
+
     /**
      * @param redstonePower The redstone power value to cap.
      * @return The given value capped between {@code 0} and {@code 15}.
      */
-    public static int cap(int redstonePower) {
-        return Math.min(15, Math.max(0, redstonePower));
+    public static int clamp(int redstonePower) {
+        return Math.clamp(redstonePower, 0, 15);
+    }
+
+    /**
+     * @param trueStart The starting value that should be considered {@code true} (included).
+     * @param redstonePower The redstone power value to convert.
+     * @return {@code true} if the given value is above or equal to the {@code trueStart}.
+     */
+    public static boolean toDigital(int trueStart, int redstonePower) {
+        return redstonePower >= trueStart;
+    }
+
+    /**
+     * @param value The boolean value to convert.
+     * @return {@link #TRUE} if the given value is {@code true}, otherwise {@code false}.
+     */
+    public static int toAnalog(boolean value) {
+        return value ? TRUE : FALSE;
     }
 
     /**
@@ -24,8 +44,10 @@ public final class AnalogMathLogic {
         int tot = 0;
         for (int value : values) {
             tot += value;
+            if (tot > 15)
+                return 15;
         }
-        return Math.min(15, tot);
+        return tot;
     }
 
     /**
@@ -36,8 +58,10 @@ public final class AnalogMathLogic {
         int tot = 15;
         for (int value : values) {
             tot -= value;
+            if (tot < 0)
+                return 0;
         }
-        return Math.max(0, tot);
+        return tot;
     }
 
     /**
@@ -46,7 +70,7 @@ public final class AnalogMathLogic {
      * @return The difference between the first and second level {@code a - b}, capped at {@code 15}.
      */
     public static int diff(int a, int b) {
-        return Math.max(0, a - b);
+        return clamp(a - b);
     }
 
     /**
@@ -58,80 +82,80 @@ public final class AnalogMathLogic {
     }
 
     /**
-     * @param trueStart The starting value that should be considered {@code true} (included).
-     * @param values The power values list.
-     * @return {@code true} if all the values are above or equal to the given {@code trueStart}.
-     */
-    public static boolean analogAnd(int trueStart, int... values) {
-        for (int value : values) {
-            if (value < cap(trueStart))
-                return false;
-        }
-        return true;
-    }
-
-    /**
-     * @param trueStart The starting value that should be considered {@code true} (included).
-     * @param values The redstone power values.
-     * @return {@code true} if one of the values is above or equal to the given {@code trueStart}.
-     */
-    public static boolean analogOr(int trueStart, int... values) {
-        for (int value : values) {
-            if (value >= cap(trueStart))
-                return true;
-        }
-        return false;
-    }
-
-    /**
-     * @param trueStart The starting value that should be considered {@code true} (included).
+     * @param trueStart The starting value (inclusive) that should be considered {@code true}.
      * @param value The redstone power value.
-     * @return {@code true} if the value is below {@code trueStart}, {@code false} otherwise.
+     * @return {@link #TRUE} if the value is below the {@code trueStart}.
      */
-    public static boolean analogNot(int trueStart, int value) {
-        return value < trueStart;
+    public static int analogNot(int trueStart, int value) {
+        return value < clamp(trueStart) ? TRUE : FALSE;
     }
 
     /**
-     * @param trueStart The starting value that should be considered {@code true} (included).
+     * @param trueStart The starting value (inclusive) that should be considered {@code true}.
      * @param values The redstone power values.
-     * @return {@code false} if all the values are above or equal to the given {@code trueStart}.
+     * @return {@link #TRUE} if all the values are above the {@code trueStart}.
      */
-    public static boolean analogNand(int trueStart, int... values) {
-        return !analogAnd(trueStart, values);
+    public static int analogAnd(int trueStart, int... values) {
+        for (int value : values) {
+            if (value < clamp(trueStart))
+                return FALSE;
+        }
+        return TRUE;
     }
 
     /**
-     * @param trueStart The starting value that should be considered {@code true} (included).
+     * @param trueStart The starting value (inclusive) that should be considered {@code true}.
      * @param values The redstone power values.
-     * @return {@code false} if one of the values is above or equal to the given {@code trueStart}.
+     * @return {@link #TRUE} if one of the values is above or equal to the given {@code trueStart}.
      */
-    public static boolean analogNor(int trueStart, int... values) {
-        return !analogOr(trueStart, values);
+    public static int analogOr(int trueStart, int... values) {
+        for (int value : values) {
+            if (value >= clamp(trueStart))
+                return TRUE;
+        }
+        return FALSE;
     }
 
     /**
-     * @param trueStart The starting value that should be considered {@code true} (included).
+     * @param trueStart The starting value (inclusive) that should be considered {@code true}.
      * @param values The redstone power values.
-     * @return {@code true} if the number of {@code true} values is odd. Giving just two parameters
+     * @return {@link #FALSE} if all the values are above the {@code trueStart}.
+     */
+    public static int analogNand(int trueStart, int... values) {
+        return analogNot(trueStart, analogAnd(trueStart, values));
+    }
+
+    /**
+     * @param trueStart The starting value (inclusive) that should be considered {@code true}.
+     * @param values The redstone power values.
+     * @return {@link #FALSE} if one of the values is above or equal to the given {@code trueStart}.
+     */
+    public static int analogNor(int trueStart, int... values) {
+        return analogNot(trueStart, analogOr(trueStart, values));
+    }
+
+    /**
+     * @param trueStart The starting value (inclusive) that should be considered {@code true}.
+     * @param values The redstone power values.
+     * @return {@link #TRUE} if the number of {@link #TRUE} values is odd. Giving just two parameters
      * will result in a classic {@code XOR} gate.
      */
-    public static boolean analogParityXor(int trueStart, int... values) {
+    public static int analogXor(int trueStart, int... values) {
         int trueValues = 0;
         for (int value : values) {
             if (value >= trueStart)
                 trueValues++;
         }
-        return trueValues % 2 != 0;
+        return toAnalog(trueValues % 2 != 0);
     }
 
     /**
-     * @param trueStart The starting value that should be considered {@code true} (included).
+     * @param trueStart The starting value (inclusive) that should be considered {@code true}.
      * @param values The redstone power values.
      * @return {@code true} if the number of {@code true} values is even. Giving just two parameters
      * will result in a classic {@code XNOR} gate.
      */
-    public static boolean analogParityXnor(int trueStart, int... values) {
-        return !analogParityXor(trueStart, values);
+    public static int analogXnor(int trueStart, int... values) {
+        return analogNot(trueStart, analogXor(trueStart, values));
     }
 }
