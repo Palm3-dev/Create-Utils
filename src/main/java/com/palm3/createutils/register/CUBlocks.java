@@ -6,10 +6,13 @@ import com.palm3.createutils.content.blocks.RedstoneDiagonalGirderBlock;
 import com.palm3.createutils.content.blocks.adjustable_speed_controller.compact.AdjustableSpeedControllerCompactBlock;
 import com.palm3.createutils.content.blocks.diodes.AnalogInverterBlock;
 import com.palm3.createutils.content.blocks.diodes.pulse_counter.PulseCounterBlock;
+import com.palm3.createutils.content.blocks.emergency_lamp.EmergencyLampBlock;
+import com.palm3.createutils.content.blocks.emergency_lamp.EmergencyLampGenerator;
 import com.palm3.createutils.content.blocks.state_observer.StateObserverBlock;
 import com.palm3.createutils.foundation.blocks.diodes.CustomDiodeBlock;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
+import com.simibubi.create.AllTags;
 import com.simibubi.create.foundation.data.SharedProperties;
 import com.simibubi.create.foundation.item.ItemDescription;
 import com.tterrag.registrate.util.entry.BlockEntry;
@@ -31,6 +34,7 @@ import net.neoforged.neoforge.client.model.generators.ModelFile;
 import static com.palm3.createutils.CUMain.*;
 import static com.palm3.createutils.Helpers.cPlates;
 import static com.palm3.createutils.Helpers.modRes;
+import static com.simibubi.create.foundation.data.ModelGen.customItemModel;
 import static com.simibubi.create.foundation.data.TagGen.axeOrPickaxe;
 import static com.tterrag.registrate.providers.RegistrateRecipeProvider.has;
 
@@ -197,9 +201,9 @@ public class CUBlocks {
 
 					if (powered && powering)
 						model = onHasIn;
-					else if (powered && !powering)
+					else if (powered)
 						model = offHasIn;
-					else if (!powered && powering)
+					else if (powering)
 						model = onNoIn;
 					else model = offNoIn;
 
@@ -253,8 +257,7 @@ public class CUBlocks {
 				});
 			})
 			.item()
-			.model((c, p) -> p.blockItem(c::get, "/item"))
-			.build()
+			.transform(customItemModel())
 			.register();
 
 	public static final BlockEntry<TransparentBlock> FULLY_TRANSPARENT_GLASS = CU_REGISTRATE
@@ -271,6 +274,16 @@ public class CUBlocks {
 					.unlockedBy("has_glass", has(Items.GLASS))
 					.save(p))
 			.build()
+			.register();
+
+	public static final BlockEntry<Block> INDESTRUCTIBLE_TEST_BLOCK = CU_REGISTRATE
+			.block("indestructible_test_block", Block::new)
+			.tag(AllTags.AllBlockTags.WRENCH_PICKUP.tag)
+			.blockstate((c, p) -> {})
+			.item()
+			.model((c, p) -> {})
+			.build()
+			.lang("Only breaks with wrench, even in creative")
 			.register();
 
     public static void register() {}
