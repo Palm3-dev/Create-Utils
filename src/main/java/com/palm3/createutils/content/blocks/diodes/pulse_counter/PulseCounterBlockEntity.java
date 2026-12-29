@@ -2,8 +2,9 @@ package com.palm3.createutils.content.blocks.diodes.pulse_counter;
 
 import com.palm3.createutils.config.CUConfigs;
 import com.palm3.createutils.foundation.CyclingValue;
-import com.palm3.createutils.foundation.block_entities.behaviour.NoGuiScrollValueBehaviour;
+import com.palm3.createutils.foundation.block_entities.behaviour.scroll_value.NoGuiScrollValueBehaviour;
 import com.palm3.createutils.foundation.block_entities.diodes.CustomDiodeBlockEntity;
+import com.palm3.createutils.foundation.block_entities.diodes.BiScrollValueBoxes;
 import com.palm3.createutils.foundation.blocks.diodes.BiInputDiodeBlock;
 import com.palm3.createutils.foundation.blocks.diodes.CustomDiodeBlock;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
@@ -36,7 +37,7 @@ public class PulseCounterBlockEntity extends CustomDiodeBlockEntity implements C
                 ReachAction.class,
                 Component.translatable("block.create_utils.pulse_counter.reach_action"),
                 this,
-                new PulseCounterValueBoxes.ReachAction()
+                new BiScrollValueBoxes.Left()
         );
         reachActionScroll.withCallback(i -> {
             switch (reachActionScroll.get()) {  // Current action
@@ -50,11 +51,10 @@ public class PulseCounterBlockEntity extends CustomDiodeBlockEntity implements C
             }
         });
 
-        targetPulsesScroll = new NoGuiScrollValueBehaviour.Builder(this, new PulseCounterValueBoxes.TargetPulses())
+        targetPulsesScroll = new NoGuiScrollValueBehaviour.Builder(this, new BiScrollValueBoxes.Right())
                 .setLabel(Component.translatable("block.create_utils.pulse_counter.target_pulses"))
-                .allowZero(false)
-                .withNbtTag("TargetPulsesScroll")
                 .clipboardKey("TargetPulses")
+                .withNbtTag("TargetPulsesScroll")
                 .build();
         targetPulsesScroll.between(1, CUConfigs.server().logistic.maxPulseCounterPulses.get());
 

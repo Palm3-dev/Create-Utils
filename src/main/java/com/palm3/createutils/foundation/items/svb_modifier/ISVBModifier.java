@@ -1,6 +1,6 @@
 package com.palm3.createutils.foundation.items.svb_modifier;
 
-import com.palm3.createutils.foundation.block_entities.behaviour.NoGuiScrollValueBehaviour;
+import com.palm3.createutils.foundation.block_entities.behaviour.scroll_value.NoGuiScrollValueBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.BehaviourType;
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
 import net.minecraft.world.item.Item;

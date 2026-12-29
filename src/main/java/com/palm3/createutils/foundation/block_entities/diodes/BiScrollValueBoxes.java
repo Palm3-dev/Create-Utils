@@ -1,4 +1,4 @@
-package com.palm3.createutils.content.blocks.diodes.pulse_counter;
+package com.palm3.createutils.foundation.block_entities.diodes;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxTransform;
@@ -9,22 +9,24 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
 
-public class PulseCounterValueBoxes {
+public class BiScrollValueBoxes {
 
     // Default rotation for both boxes
     protected static void rotate(BlockState state, PoseStack ms) {
-        float yRot = AngleHelper.horizontalAngle(state.getValue(PulseCounterBlock.H_FACING));
+        float yRot = AngleHelper.horizontalAngle(state.getValue(BlockStateProperties.HORIZONTAL_FACING));
         TransformStack.of(ms)
                 .rotateYDegrees(yRot)
                 .rotateXDegrees(90);
     }
 
-    public static class ReachAction extends ValueBoxTransform {
+    /// Considered looking the block from behind facing north.
+    public static class Left extends ValueBoxTransform {
         @Override
         public Vec3 getLocalOffset(LevelAccessor level, BlockPos pos, BlockState state) {
-            Direction facing = state.getValue(PulseCounterBlock.H_FACING);
+            Direction facing = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
             return switch (facing) {
                 case NORTH -> VecHelper.voxelSpace(5, 2.6f, 8);
                 case SOUTH -> VecHelper.voxelSpace(11, 2.6f, 8);
@@ -36,7 +38,7 @@ public class PulseCounterValueBoxes {
 
         @Override
         public void rotate(LevelAccessor level, BlockPos pos, BlockState state, PoseStack ms) {
-            PulseCounterValueBoxes.rotate(state, ms);
+            BiScrollValueBoxes.rotate(state, ms);
         }
 
         @Override
@@ -45,10 +47,11 @@ public class PulseCounterValueBoxes {
         }
     }
 
-    public static class TargetPulses extends ValueBoxTransform {
+    /// Considered looking the block from behind facing north.
+    public static class Right extends ValueBoxTransform {
         @Override
         public Vec3 getLocalOffset(LevelAccessor level, BlockPos pos, BlockState state) {
-            Direction facing = state.getValue(PulseCounterBlock.H_FACING);
+            Direction facing = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
             return switch (facing) {
                 case SOUTH -> VecHelper.voxelSpace(5, 2.6f, 8);
                 case NORTH -> VecHelper.voxelSpace(11, 2.6f, 8);
@@ -60,7 +63,7 @@ public class PulseCounterValueBoxes {
 
         @Override
         public void rotate(LevelAccessor level, BlockPos pos, BlockState state, PoseStack ms) {
-            PulseCounterValueBoxes.rotate(state, ms);
+            BiScrollValueBoxes.rotate(state, ms);
         }
     }
 }

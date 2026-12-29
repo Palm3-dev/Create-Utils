@@ -1,6 +1,6 @@
 package com.palm3.createutils.foundation.items.svb_modifier.implementations;
 
-import com.palm3.createutils.foundation.block_entities.behaviour.NoGuiScrollValueBehaviour;
+import com.palm3.createutils.foundation.block_entities.behaviour.scroll_value.NoGuiScrollValueBehaviour;
 import com.palm3.createutils.foundation.items.svb_modifier.ISVBMMouseInteraction;
 import com.palm3.createutils.foundation.items.svb_modifier.ISVBModifier;
 import com.palm3.createutils.foundation.items.svb_modifier.SVBMClientEvents;
