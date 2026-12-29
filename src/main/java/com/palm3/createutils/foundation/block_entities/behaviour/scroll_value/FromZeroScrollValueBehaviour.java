@@ -10,8 +10,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.BlockHitResult;
 
-import java.util.function.Function;
-
 public class FromZeroScrollValueBehaviour extends CompatibleScrollValueBehaviour {
 
     public static final BehaviourType<FromZeroScrollValueBehaviour> TYPE = new BehaviourType<>();
@@ -36,9 +34,10 @@ public class FromZeroScrollValueBehaviour extends CompatibleScrollValueBehaviour
     public ValueSettingsBoard createBoard(Player player, BlockHitResult hitResult) {
         ValueSettingsFormatter formatter = new ValueSettingsFormatter(valueSettings -> {
             LangBuilder builder= CreateLang.builder();
-            if (!isPositive && valueSettings.value() != 0)
+            int value = allowsZero ? valueSettings.value() : Math.max(1, valueSettings.value());
+            if (!isPositive && value != 0)
                 builder.add(Component.literal("-"));
-            return builder.add(CreateLang.number(valueSettings.value())).component();
+            return builder.add(CreateLang.number(value)).component();
         });
         return new ValueSettingsBoard(
                 label,
@@ -62,6 +61,15 @@ public class FromZeroScrollValueBehaviour extends CompatibleScrollValueBehaviour
         return new ValueSettings(0, Math.abs(value));
     }
 
+    /**
+     * Works similarly to super but caps the minimum and the maximum if outside the range.
+     * E.g. if this behaviour is configured positive, the minimum must be {@code >= 0}
+     * if zero is allowed or otherwise {@code > 0}. In this case, if the minimum given is -2,
+     * it will get capped to 0 if zero is allowed, otherwise to 1. The same applies for the maximum.
+     * @param min As super.
+     * @param max As super.
+     * @return This behaviour.
+     */
     @Override
     public FromZeroScrollValueBehaviour between(int min, int max) {
         if (isPositive && min < 1) {
