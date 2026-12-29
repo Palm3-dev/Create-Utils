@@ -1,9 +1,7 @@
-package com.palm3.createutils.content.blocks.diodes;
+package com.palm3.createutils.foundation.block_entities.diodes;
 
-import com.palm3.createutils.foundation.block_entities.diodes.CustomDiodeBlockEntity;
 import com.palm3.createutils.foundation.blocks.diodes.CustomDiodeBlock;
 import com.palm3.createutils.register.CUPartialModels;
-import com.simibubi.create.AllPartialModels;
 import dev.engine_room.flywheel.api.instance.Instance;
 import dev.engine_room.flywheel.api.visual.TickableVisual;
 import dev.engine_room.flywheel.api.visualization.VisualizationContext;
@@ -13,8 +11,6 @@ import dev.engine_room.flywheel.lib.model.Models;
 import dev.engine_room.flywheel.lib.visual.AbstractBlockEntityVisual;
 import dev.engine_room.flywheel.lib.visual.SimpleTickableVisual;
 import net.createmod.catnip.theme.Color;
-import net.minecraft.core.Direction;
-import net.minecraft.util.Mth;
 
 import java.util.function.Consumer;
 

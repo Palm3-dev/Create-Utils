@@ -1,8 +1,8 @@
 package com.palm3.createutils.register;
 
 import com.palm3.createutils.content.blocks.adjustable_speed_controller.compact.AdjustableSpeedControllerCompactBlockEntity;
-import com.palm3.createutils.content.blocks.diodes.BiScrollDiodeRenderer;
-import com.palm3.createutils.content.blocks.diodes.BiScrollDiodeVisual;
+import com.palm3.createutils.foundation.block_entities.diodes.BiScrollDiodeRenderer;
+import com.palm3.createutils.foundation.block_entities.diodes.BiScrollDiodeVisual;
 import com.palm3.createutils.content.blocks.diodes.pulse_counter.PulseCounterBlockEntity;
 import com.palm3.createutils.content.blocks.state_observer.StateObserverBlockEntity;
 import com.simibubi.create.content.kinetics.transmission.SplitShaftRenderer;

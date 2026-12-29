@@ -1,6 +1,5 @@
-package com.palm3.createutils.content.blocks.diodes;
+package com.palm3.createutils.foundation.block_entities.diodes;
 
-import com.palm3.createutils.foundation.block_entities.diodes.CustomDiodeBlockEntity;
 import com.palm3.createutils.register.CUPartialModels;
 import com.simibubi.create.foundation.blockEntity.renderer.ColoredOverlayBlockEntityRenderer;
 import net.createmod.catnip.render.CachedBuffers;
