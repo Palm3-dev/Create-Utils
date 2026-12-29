@@ -4,7 +4,9 @@ import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import net.createmod.catnip.math.VoxelShaper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -95,6 +97,18 @@ public class EmergencyLampBlock extends Block implements IWrenchable {
             if (powerLevel != state.getValue(LIGHT_LEVEL))
                 level.setBlockAndUpdate(pos, state.setValue(LIGHT_LEVEL, powerLevel));
         }
+    }
+
+    @Override
+    public InteractionResult onWrenched(BlockState state, UseOnContext context) {
+        Level level = context.getLevel();
+        BlockPos pos = context.getClickedPos();
+        if (context.getClickedFace().getAxis() != Direction.Axis.Y) {
+            level.setBlockAndUpdate(pos, state.cycle(ALIGNMENT));
+            IWrenchable.playRotateSound(level, pos);
+            return InteractionResult.SUCCESS;
+        }
+        return IWrenchable.super.onWrenched(state, context);
     }
 
     // Shapes init
