@@ -74,6 +74,19 @@
 			"faces": {
 				"up": {"uv": [7, 6, 9, 8], "texture": "#2"}
 			}
+		},
+		{
+			"name": "Light",
+			"from": [1.96875, 1.96875, 4.96875],
+			"to": [14.03125, 3, 11.03125],
+			"rotation": {"angle": 0, "axis": "y", "origin": [-1, 0, 0]},
+			"faces": {
+				"north": {"uv": [2, 5, 14, 6], "rotation": 180, "texture": "#4"},
+				"east": {"uv": [13, 11, 14, 5], "rotation": 90, "texture": "#4"},
+				"south": {"uv": [2, 10, 14, 11], "texture": "#4"},
+				"west": {"uv": [2, 11, 3, 5], "rotation": 90, "texture": "#4"},
+				"up": {"uv": [2, 5, 14, 11], "texture": "#4"}
+			}
 		}
 	],
 	"display": {
@@ -111,5 +124,20 @@
 			"translation": [0, 0, -5],
 			"scale": [0.5, 0.5, 0.5]
 		}
-	}
+	},
+	"groups": [
+		0,
+		1,
+		2,
+		3,
+		4,
+		5,
+		{
+			"name": "biscroll_indicator",
+			"origin": [8, 8, 8],
+			"scope": 0,
+			"color": 0,
+			"children": [6]
+		}
+	]
 }
