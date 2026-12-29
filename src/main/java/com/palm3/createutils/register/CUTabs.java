@@ -29,6 +29,7 @@ public class CUTabs {
                         output.accept(CUBlocks.ANALOG_REDSTONE_INVERTER.asItem());
                         output.accept(CUBlocks.PULSE_COUNTER.asItem());
                         output.accept(CUBlocks.FULLY_TRANSPARENT_GLASS.asItem());
+                        output.accept(CUBlocks.EMERGENCY_LAMP.asItem());
                         if (ModList.get().isLoaded("dndecor"))
                             output.accept(CUBlocks.REDSTONE_DIAGONAL_GIRDER.asItem());
                     })

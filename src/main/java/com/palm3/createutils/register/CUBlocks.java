@@ -286,5 +286,13 @@ public class CUBlocks {
 			.lang("Only breaks with wrench, even in creative")
 			.register();
 
+	public static final BlockEntry<EmergencyLampBlock> EMERGENCY_LAMP = CU_REGISTRATE
+			.block("emergency_lamp", EmergencyLampBlock::new)
+			.initialProperties(() -> Blocks.LANTERN)
+			.blockstate(new EmergencyLampGenerator()::generate)
+			.item()
+			.transform(customItemModel())
+			.register();
+
     public static void register() {}
 }
