@@ -1,5 +1,6 @@
 package com.palm3.createutils.content.blocks;
 
+import com.google.common.collect.ImmutableList;
 import com.simibubi.create.AllSoundEvents;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import net.minecraft.core.BlockPos;
@@ -29,7 +30,6 @@ import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
-import java.util.List;
 import java.util.Objects;
 
 /*
@@ -158,35 +158,32 @@ public class RedstoneDiagonalGirderBlock extends Block implements SimpleWaterlog
 
     @Override
     protected void neighborChanged(BlockState thisState, Level level, BlockPos thisPos, Block block, BlockPos fromPos, boolean isMoving) {
-        RedstoneSides rdstSides = RedstoneSides.getRedstoneSides(thisState);
-        boolean foundPoweredInput = false;
-        for (Direction possibleInput : List.of(rdstSides.horizontalSide(), rdstSides.verticalSide())) {
-            int inputSignal = getInputSignalOn(possibleInput, thisPos, level);
-            if (inputSignal > 0) {
-                level.setBlock(
-                        thisPos,
-                        thisState.setValue(OUTPUT_SIDE, rdstSides.getOther(possibleInput))
-                                .setValue(OUT_POWER, inputSignal),
-                        3
-                );
-                foundPoweredInput = true;
-                break;
+        RedstoneSides rdstSides = RedstoneSides.getRedstoneSides(thisState, thisPos, level);
+
+        // If unpowered, check if block has powered sides and update accordingly.
+        if (thisState.getValue(OUT_POWER) == 0) {
+            for (RedstoneSides.Side possibleInputSide : rdstSides.asList()) {
+                if (possibleInputSide.power() > 0) {
+                    level.setBlockAndUpdate(thisPos, thisState
+                            .setValue(OUT_POWER, possibleInputSide.power())
+                            .setValue(OUTPUT_SIDE, rdstSides.getOther(possibleInputSide).side())
+                    );
+                    break;
+                }
             }
+            return;
         }
 
-        if (!foundPoweredInput) {
-            // Set unpowered
-            level.setBlock(
-                    thisPos,
-                    thisState.setValue(OUT_POWER, 0),
-                    3
-            );
+        // If now powered, check if input side is unpowered
+        Direction inputSide = rdstSides.getOther(thisState.getValue(OUTPUT_SIDE)).side();
+        if (getInputSignalOn(inputSide, thisPos, level) == 0) {
+            level.setBlockAndUpdate(thisPos, thisState.setValue(OUT_POWER, 0));
         }
     }
 
     @Override
     protected int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-        if (direction == state.getValue(OUTPUT_SIDE).getOpposite())
+        if (direction.getOpposite() == state.getValue(OUTPUT_SIDE))
             return state.getValue(OUT_POWER);
         return 0;
     }
@@ -196,21 +193,57 @@ public class RedstoneDiagonalGirderBlock extends Block implements SimpleWaterlog
         return getSignal(state, level, pos, direction);
     }
 
-    protected record RedstoneSides(Direction horizontalSide, Direction verticalSide) {
-        public Direction getOther(Direction sideX) {
-            if (sideX == horizontalSide)
-                return verticalSide;
-            if (sideX == verticalSide)
-                return horizontalSide;
-            throw new IllegalArgumentException("The given side " + sideX + " is not contained in RedstoneSides[" + horizontalSide + ", " + verticalSide + "]!");
-        }
-
-        public static RedstoneSides getRedstoneSides(BlockState thisState) {
-            return new RedstoneSides(thisState.getValue(H_FACING), thisState.getValue(FACING_UP) ? Direction.UP : Direction.DOWN);
-        }
-    }
-
     protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean movedByPiston) {
         level.neighborChanged(pos, this, pos);  // Update on place
+    }
+
+    protected record RedstoneSides(Side horizontalSide, Side verticalSide) {
+        protected record Side(Direction side, int power) {
+            public boolean isPowered() {
+                return power > 0;
+            }
+
+            @Override
+            public boolean equals(Object side) {
+                if (!(side instanceof Side(Direction side1, int power1)))
+                    return false;
+                return this.side == side1 && this.power == power1;
+            }
+
+            @Override
+            public @NotNull String toString() {
+                return "Side[Direction " + side.toString() + ", Power " + power + "]";
+            }
+        }
+
+        public Side getOther(Side otherSide) {
+            if (otherSide.equals(horizontalSide))
+                return verticalSide;
+            if (otherSide.equals(verticalSide))
+                return horizontalSide;
+            throw new IllegalArgumentException("The given side " + otherSide + " is not contained in RedstoneSides[" + horizontalSide.toString() + ", " + verticalSide.toString() + "]!");
+        }
+
+        public Side getOther(Direction otherSide) {
+            if (otherSide == horizontalSide.side())
+                return verticalSide;
+            if (otherSide == verticalSide.side())
+                return horizontalSide;
+            throw new IllegalArgumentException("The given side " + otherSide + " is not contained in RedstoneSides[" + horizontalSide + ", " + verticalSide + "]!");
+        }
+
+        public ImmutableList<Side> asList() {
+            return ImmutableList.of(horizontalSide, verticalSide);
+        }
+
+        public static RedstoneSides getRedstoneSides(BlockState state, BlockPos pos, Level level) {
+            if (!(state.getBlock() instanceof RedstoneDiagonalGirderBlock block))
+                throw new IllegalArgumentException("Cannot get redstone sides on a block that isn't DiagonalRedstoneGirderBlock!");
+            Direction horizontalSide = state.getValue(H_FACING);
+            int hPower = block.getInputSignalOn(horizontalSide, pos, level);
+            Direction verticalSide = state.getValue(FACING_UP) ? Direction.UP : Direction.DOWN;
+            int vPower = block.getInputSignalOn(verticalSide, pos, level);
+            return new RedstoneSides(new Side(horizontalSide, hPower), new Side(verticalSide, vPower));
+        }
     }
 }
