@@ -41,10 +41,20 @@ public class PulseCounterBlockEntity extends CustomDiodeBlockEntity implements C
         );
         reachActionScroll.withCallback(i -> {
             switch (reachActionScroll.get()) {  // Current action
-                case SEND_PULSE -> {
+                case SEND_PULSE_HIGH -> {
+                    setActiveHigh(true);
                     stopSignal();
-                    countedPulses = 0;  // Behaviour auto calls setChanged()
                 }
+                case SEND_PULSE_LOW -> {
+                    setActiveHigh(false);
+                    stopSignal(15);
+                }
+                case TURN_OFF -> {
+                    setActiveHigh(false);
+                    stopSignal(15);
+                    countedPulses = 0;
+                }
+                case TURN_ON -> countedPulses = 0;
                 case JUMP_TO_15_THEN_DECREMENT_TO_0 -> powerLevel.setIncrementing(false);
                 case INCREMENT_TO_15_THEN_JUMP_TO_0 -> powerLevel.setIncrementing(true);
                 default -> {}
@@ -87,10 +97,10 @@ public class PulseCounterBlockEntity extends CustomDiodeBlockEntity implements C
         BlockState thisState = getBlockState();
         BlockPos thisPos = getBlockPos();
 
-        // Pause counter
+        // Pause counter todo fix (make better) pause and reset behaviour
         if (bidb.getLeftInputSignal(level, thisState, thisPos) > 0 || bidb.getRightInputSignal(level, thisState, thisPos) > 0) {
             // Works as reset if TURN_ON mode...
-            if (reachActionScroll.get() == ReachAction.TURN_ON) {
+            if (reachActionScroll.get() == ReachAction.TURN_ON || reachActionScroll.get() == ReachAction.TURN_OFF) {
                 stopSignal();
                 countedPulses = 0;
                 setChanged();
@@ -106,6 +116,13 @@ public class PulseCounterBlockEntity extends CustomDiodeBlockEntity implements C
                 stopSignal();
             }
             return;
+        }
+
+        // If target pulses changed this if is needed to avoid waiting for an input pulse and update.
+        if (countedPulses >= targetPulsesScroll.getValue()) {
+            performReachAction(bidb.getCurrentOutputSignal(thisState) > 0);
+            countedPulses = 0;
+            setChanged();
         }
 
         super.tick();  // Do after eventual pause
@@ -130,13 +147,15 @@ public class PulseCounterBlockEntity extends CustomDiodeBlockEntity implements C
 
     protected void performReachAction(boolean hasOutPower) {
         switch (reachActionScroll.get()) {
-            case SEND_PULSE -> startSignal(15, 2);
+            case SEND_PULSE_HIGH -> startSignal(15, 2);
+            case SEND_PULSE_LOW -> startSignalLow(15, 2);
             case SWITCH_STATE -> {
                 if (hasOutPower)
                     stopSignal();
                 else startSignal(15);
             }
             case TURN_ON -> startSignal(15);
+            case TURN_OFF -> startSignalLow(15);
             case INCREMENT_TO_15_THEN_JUMP_TO_0 -> startSignal(powerLevel.updateAndGet(CyclingValue.Mode.INCREMENT_THEN_MIN));
             case JUMP_TO_15_THEN_DECREMENT_TO_0 -> startSignal(powerLevel.updateAndGet(CyclingValue.Mode.MAX_THEN_DECREMENT));
             case INCREMENT_TO_15_THEN_DECREMENT_TO_0 -> startSignal(powerLevel.updateAndGet(CyclingValue.Mode.INCREMENT_THEN_DECREMENT));

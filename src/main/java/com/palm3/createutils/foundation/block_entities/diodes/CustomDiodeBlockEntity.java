@@ -21,6 +21,8 @@ public abstract class CustomDiodeBlockEntity extends SmartBlockEntity {
 
     private int previousInPower = 0;
     private boolean turnOffAfterDelay = false;  // Goddamn set to false otherwise on world load sets power to 0 on first tick.
+    private boolean activeHigh = false;
+    private int powerLevelOnLowStop = 15;
 
     /**
      * SBE is {@link SmartBlockEntity}.
@@ -41,12 +43,16 @@ public abstract class CustomDiodeBlockEntity extends SmartBlockEntity {
     @Override
     public void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         tag.putInt("PreviousInPower", previousInPower);
+        tag.putBoolean("ActiveHigh", activeHigh);
+        tag.putInt("PowerLevelOnLowStop", powerLevelOnLowStop);
         super.write(tag, registries, clientPacket);
     }
 
     @Override
     protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         previousInPower = tag.getInt("PreviousInPower");
+        activeHigh = tag.getBoolean("ActiveHigh");
+        powerLevelOnLowStop = tag.getInt("PowerLevelOnLowStop");
         super.read(tag, registries, clientPacket);
     }
 
@@ -65,9 +71,17 @@ public abstract class CustomDiodeBlockEntity extends SmartBlockEntity {
 
         boolean powering = cdb.getCurrentOutputSignal(thisState) > 0;
 
-        // If it's powering (has output) and time passed, turn off.
-        if (powering && turnOffAfterDelay && waiter.isValidTick()) {
-            level.setBlockAndUpdate(thisPos, thisState.setValue(CustomDiodeBlock.OUTPUT_POWER, 0));
+        if (activeHigh) {
+            // If it's physically powering (has output, also logical) and time passed, turn off, also physically.
+            if (powering && turnOffAfterDelay && waiter.isValidTick()) {
+                level.setBlockAndUpdate(thisPos, thisState.setValue(CustomDiodeBlock.OUTPUT_POWER, 0));
+            }
+        } else {
+            // If it's physically off (has *logical* output) and time passed,
+            // turn off (physically on, or HIGH, or however you like, that's the meaning).
+            if (!powering && turnOffAfterDelay && waiter.isValidTick()) {
+                level.setBlockAndUpdate(thisPos, thisState.setValue(CustomDiodeBlock.OUTPUT_POWER, powerLevelOnLowStop));
+            }
         }
 
         int currentInPower = cdb.getInputSignal(level, thisState, thisPos);
@@ -114,34 +128,93 @@ public abstract class CustomDiodeBlockEntity extends SmartBlockEntity {
     protected abstract void onUnpowered(CustomDiodeBlock thisBlock, BlockState thisState);
 
     /**
+     * <b>LOW/HIGH explanation:</b>
+     * <br>
+     * An active {@code HIGH} signal is a signal that is always OFF
+     * and turns ON when the signal starts.
+     * On the other hand, an active {@code LOW} signal is a signal that is always ON
+     * and turns OFF when the signal starts.
+     * This works flawlessly for <b>logic</b> signals that only have two states (manner of facts, HIGH and LOW) and
+     * it is normally not applied with analog signals (for example redstone).
+     * One of the ways to still apply HIGH/LOW logic is by
+     * considering everything above a threshold HIGH and anything below LOW.
+     * For the record, {@link com.palm3.createutils.foundation.blocks.diodes.AnalogMathLogic} does exactly this.
+     * <br><br>
+     * <b>Should not be directly used in majority of cases</b>
+     * <br>
      * Starts a signal. Does nothing if {@link #level} is {@code null}.
-     * @param powerLevel The redstone power level.
+     * @param powerLevel <ul>
+     *                   <li>If active <b>high: </b>the immediate redstone power level of the signal.</li>
+     *                   <li>If active <b>low: </b>the redstone power level the signal will have when stopped,
+     *                      since when started it will be LOW (0).</li>
+     * </ul>
      * @param duration The duration of the signal. Pair with next parameter for correct behaviour (if {@code false}, duration is ignored).
      * @param turnOffAfterDelay If the signal should stop after the specified delay.
+     * @param isActiveHigh  If the started signal is active high or active low.
      */
-    protected void startSignal(int powerLevel, int duration, boolean turnOffAfterDelay) {
+    protected void startSignal(int powerLevel, int duration, boolean turnOffAfterDelay, boolean isActiveHigh) {
         if (level == null)
             return;
         waiter.setWaitTicks(duration);
         this.turnOffAfterDelay = turnOffAfterDelay;
-        level.setBlockAndUpdate(getBlockPos(), getBlockState().setValue(CustomDiodeBlock.OUTPUT_POWER, powerLevel));
+        activeHigh = isActiveHigh;
+        if (!activeHigh)
+            powerLevelOnLowStop = powerLevel;
+        level.setBlockAndUpdate(getBlockPos(), getBlockState().setValue(CustomDiodeBlock.OUTPUT_POWER, activeHigh ? powerLevel : 0));
     }
 
     /**
-     * Starts an <b>infinite</b> signal that never ends.
+     * Starts an <b>infinite</b> signal (active HIGH) that never ends.
      * @param powerLevel The redstone power level.
      */
     protected void startSignal(int powerLevel) {
-        startSignal(powerLevel, 0, false);  // Any duration is valid here.
+        startSignal(powerLevel, 0, false, true);  // Any duration is valid here.
     }
 
     /**
-     * Starts a signal that ends after the given ticks.
+     * Starts an active HIGH signal that ends after the given ticks.
      * @param powerLevel The redstone power level.
      * @param duration The duration of the signal.
      */
     protected void startSignal(int powerLevel, int duration) {
-        startSignal(powerLevel, duration, true);
+        startSignal(powerLevel, duration, true, true);
+    }
+
+    /**
+     * Starts an <b>infinite</b> signal (active LOW) that never ends.
+     * @param powerLevelOnStop The redstone power level the signal will have when stopped.
+     *                         This value can be overridden with {@link #stopSignal(int)} call instead of "normal" stop.
+     */
+    protected void startSignalLow(int powerLevelOnStop) {
+        startSignal(powerLevelOnStop, 0, false, false);  // Any duration is valid here.
+    }
+
+    /**
+     * Starts an active LOW signal that ends after the given ticks.
+     * @param powerLevelOnStop The redstone power level the signal will have when stopped.
+     * @param duration The duration of the signal.
+     */
+    protected void startSignalLow(int powerLevelOnStop, int duration) {
+        startSignal(powerLevelOnStop, duration, true, false);
+    }
+
+    /**
+     * Starts an <b>infinite</b> signal (active LOW) that never ends.
+     * The new power level when stopped (if not overridden) is the current signal.
+     * "Mem" means memory.
+     */
+    protected void startSignalLowMem() {
+        startSignal(getOutPower(), 0, false, false);  // Any duration is valid here.
+    }
+
+    /**
+     * Starts an active LOW signal that ends after the given ticks.
+     * The new power level when stopped (if not overridden) is the current signal.
+     * "Mem" means memory.
+     * @param duration The duration of the signal.
+     */
+    protected void startSignalLowMem(int duration) {
+        startSignal(getOutPower(), duration, true, false);
     }
 
     /**
@@ -151,6 +224,27 @@ public abstract class CustomDiodeBlockEntity extends SmartBlockEntity {
         turnOffAfterDelay = true;
         waiter.setWaitTicks(0);
         // Auto turns off in tick()
+    }
+
+    /**
+     * Stops any type of signal if the block is already powered.
+     * @param powerLevel The new power level if the signal is active LOW (thus 0 when needs to be stopped).
+     *                   If the signal was active HIGH, value it's irrelevant.
+     */
+    protected void stopSignal(int powerLevel) {
+        stopSignal();
+        if (!activeHigh)
+            powerLevelOnLowStop = powerLevel;
+    }
+
+    /**
+     * Sets if the working mode is active HIGH or active LOW.
+     * Could be needed, but <b>remember</b> starting a signal (whether HIGh or LOW)
+     * with the start methods will override this.
+     * @param value The active high value.
+     */
+    protected void setActiveHigh(boolean value) {
+        activeHigh = value;
     }
 
     /**

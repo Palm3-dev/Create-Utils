@@ -44,7 +44,8 @@ public class CUIcons extends AllIcons {
             I_INCREMENT_THEN_FALL = next(),
             I_JUMP_THEN_DECREMENT = next(),
             I_INCREMENT_THEN_DECREMENT = next(),
-            I_PULSE = next();
+            I_PULSE_HIGH = next(),
+            I_PULSE_LOW = next();
 
     private static CUIcons next() {
         return new CUIcons(++x, y);
