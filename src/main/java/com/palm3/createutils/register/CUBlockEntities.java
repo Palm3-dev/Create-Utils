@@ -1,6 +1,7 @@
 package com.palm3.createutils.register;
 
 import com.palm3.createutils.content.blocks.adjustable_speed_controller.compact.AdjustableSpeedControllerCompactBlockEntity;
+import com.palm3.createutils.content.blocks.adjustable_speed_controller.compact.CompAdjSpeedControllerBlockEntity;
 import com.palm3.createutils.foundation.block_entities.diodes.BiScrollDiodeRenderer;
 import com.palm3.createutils.foundation.block_entities.diodes.BiScrollDiodeVisual;
 import com.palm3.createutils.content.blocks.diodes.pulse_counter.PulseCounterBlockEntity;
@@ -14,8 +15,8 @@ import static com.palm3.createutils.CUMain.CU_REGISTRATE;
 
 public class CUBlockEntities {
 
-    public static final BlockEntityEntry<AdjustableSpeedControllerCompactBlockEntity> ADJ_SPEED_CONTROLLER_BE_COMPACT = CU_REGISTRATE
-            .blockEntity("adj_speed_controller_compact_be", AdjustableSpeedControllerCompactBlockEntity::new)
+    public static final BlockEntityEntry<CompAdjSpeedControllerBlockEntity> ADJ_SPEED_CONTROLLER_BE_COMPACT = CU_REGISTRATE
+            .blockEntity("adj_speed_controller_compact_be", CompAdjSpeedControllerBlockEntity::new)
             .visual(() -> SplitShaftVisual::new, false)
             .validBlock(CUBlocks.ADJ_SPEED_CONTROLLER_COMPACT::get)
             .renderer(() -> SplitShaftRenderer::new)

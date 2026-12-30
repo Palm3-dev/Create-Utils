@@ -3,7 +3,7 @@ package com.palm3.createutils.register;
 import com.palm3.createutils.Helpers;
 import com.palm3.createutils.config.CUStress;
 import com.palm3.createutils.content.blocks.RedstoneDiagonalGirderBlock;
-import com.palm3.createutils.content.blocks.adjustable_speed_controller.compact.AdjustableSpeedControllerCompactBlock;
+import com.palm3.createutils.content.blocks.adjustable_speed_controller.compact.CompAdjSpeedControllerBlock;
 import com.palm3.createutils.content.blocks.diodes.AnalogInverterBlock;
 import com.palm3.createutils.content.blocks.diodes.pulse_counter.PulseCounterBlock;
 import com.palm3.createutils.content.blocks.emergency_lamp.EmergencyLampBlock;
@@ -41,8 +41,8 @@ import static com.tterrag.registrate.providers.RegistrateRecipeProvider.has;
 public class CUBlocks {
 
 	@SuppressWarnings("removal")
-	public static final BlockEntry<AdjustableSpeedControllerCompactBlock> ADJ_SPEED_CONTROLLER_COMPACT = CU_REGISTRATE
-			.block("adjustable_speed_controller_compact", AdjustableSpeedControllerCompactBlock::new)
+	public static final BlockEntry<CompAdjSpeedControllerBlock> ADJ_SPEED_CONTROLLER_COMPACT = CU_REGISTRATE
+			.block("adjustable_speed_controller_compact", CompAdjSpeedControllerBlock::new)
 			.addLayer(() -> RenderType::cutoutMipped)
 			.initialProperties(SharedProperties::stone)
 			.properties(p -> p.noOcclusion().mapColor(MapColor.TERRACOTTA_BROWN))
@@ -67,7 +67,7 @@ public class CUBlocks {
 						case Z -> {yRot = 0; xRot = 0;}
 						case null, default -> throw new IllegalStateException("BlockState gen for '" + c.getName() + "' failed! Unexpected axis value.");
 					}
-					int power = state.getValue(AdjustableSpeedControllerCompactBlock.POWER);
+					int power = state.getValue(CompAdjSpeedControllerBlock.POWER);
 					ModelFile model = switch (power) {
 						case 0 -> model0;
 						case 1, 2, 3 -> model1;
