@@ -1,6 +1,5 @@
 package com.palm3.createutils.register;
 
-import com.palm3.createutils.content.blocks.adjustable_speed_controller.compact.AdjustableSpeedControllerCompactBlockEntity;
 import com.palm3.createutils.content.blocks.adjustable_speed_controller.compact.CompAdjSpeedControllerBlockEntity;
 import com.palm3.createutils.foundation.block_entities.diodes.BiScrollDiodeRenderer;
 import com.palm3.createutils.foundation.block_entities.diodes.BiScrollDiodeVisual;

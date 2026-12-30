@@ -4,6 +4,7 @@ import com.palm3.createutils.Helpers;
 import com.palm3.createutils.config.CUStress;
 import com.palm3.createutils.content.blocks.RedstoneDiagonalGirderBlock;
 import com.palm3.createutils.content.blocks.adjustable_speed_controller.compact.CompAdjSpeedControllerBlock;
+import com.palm3.createutils.content.blocks.adjustable_speed_controller.compact.CompAdjSpeedControllerGenerator;
 import com.palm3.createutils.content.blocks.diodes.AnalogInverterBlock;
 import com.palm3.createutils.content.blocks.diodes.pulse_counter.PulseCounterBlock;
 import com.palm3.createutils.content.blocks.emergency_lamp.EmergencyLampBlock;
@@ -16,17 +17,14 @@ import com.simibubi.create.AllTags;
 import com.simibubi.create.foundation.data.SharedProperties;
 import com.simibubi.create.foundation.item.ItemDescription;
 import com.tterrag.registrate.util.entry.BlockEntry;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.properties.AttachFace;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
 import net.neoforged.neoforge.client.model.generators.ModelFile;
@@ -40,61 +38,23 @@ import static com.tterrag.registrate.providers.RegistrateRecipeProvider.has;
 
 public class CUBlocks {
 
-	@SuppressWarnings("removal")
 	public static final BlockEntry<CompAdjSpeedControllerBlock> ADJ_SPEED_CONTROLLER_COMPACT = CU_REGISTRATE
 			.block("adjustable_speed_controller_compact", CompAdjSpeedControllerBlock::new)
-			.addLayer(() -> RenderType::cutoutMipped)
 			.initialProperties(SharedProperties::stone)
 			.properties(p -> p.noOcclusion().mapColor(MapColor.TERRACOTTA_BROWN))
 			.transform(CUStress.setNoImpact())
 			.transform(axeOrPickaxe())
-			.blockstate((c, p) -> {
-				ResourceLocation baseModelLoc = ResourceLocation.fromNamespaceAndPath("create", "block/sequenced_gearshift/idle");
-				String baseLoc = "block/adjustable_speed_controller/compact/pwr_";
-				ModelFile model0 = p.models().withExistingParent(baseLoc + "0", baseModelLoc).texture("4", Helpers.modRes(baseLoc + "0"));
-				ModelFile model1 = p.models().withExistingParent(baseLoc + "1", baseModelLoc).texture("4", Helpers.modRes(baseLoc + "1"));
-				ModelFile model2 = p.models().withExistingParent(baseLoc + "2", baseModelLoc).texture("4", Helpers.modRes(baseLoc + "2"));
-				ModelFile model3 = p.models().withExistingParent(baseLoc + "3", baseModelLoc).texture("4", Helpers.modRes(baseLoc + "3"));
-				ModelFile model4 = p.models().withExistingParent(baseLoc + "4", baseModelLoc).texture("4", Helpers.modRes(baseLoc + "4"));
-				ModelFile model5 = p.models().withExistingParent(baseLoc + "5", baseModelLoc).texture("4", Helpers.modRes(baseLoc + "5"));
-
-				p.getVariantBuilder(c.getEntry()).forAllStates(state -> {
-					int yRot;
-					int xRot;
-					switch (state.getValue(BlockStateProperties.AXIS)) {
-						case Y -> {yRot = 0; xRot = 90;}
-						case X -> {yRot = 90; xRot = 0;}
-						case Z -> {yRot = 0; xRot = 0;}
-						case null, default -> throw new IllegalStateException("BlockState gen for '" + c.getName() + "' failed! Unexpected axis value.");
-					}
-					int power = state.getValue(CompAdjSpeedControllerBlock.POWER);
-					ModelFile model = switch (power) {
-						case 0 -> model0;
-						case 1, 2, 3 -> model1;
-						case 4, 5, 6, 7 -> model2;
-						case 8, 9, 10, 11 -> model3;
-						case 12, 13, 14 -> model4;
-						case 15 -> model5;
-						default -> throw new IllegalStateException("Property 'AdjustableSpeedControllerBlockCompact.POWER' cannot be value " + power);
-					};
-					return ConfiguredModel.builder().rotationY(yRot).rotationX(xRot).modelFile(model).build();
-				});
-			})
+			.blockstate(new CompAdjSpeedControllerGenerator()::generate)
 			.item()
-			.model((c, p) ->
-					p.withExistingParent(c.getName(), ResourceLocation.fromNamespaceAndPath("create", "block/sequenced_gearshift/item"))
-							.texture("4", Helpers.modRes("block/adjustable_speed_controller/compact/pwr_0"))
-			)
-			.recipe((c, p) -> {
-				ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, c.get())
+			.model(CompAdjSpeedControllerGenerator.itemModel())
+			.recipe((c, p) -> ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, c.get())
 						.pattern("bc ")
 						.pattern("t  ")
 						.define('b', AllBlocks.BRASS_CASING)
 						.define('c', AllBlocks.COGWHEEL)
 						.define('t', AllItems.ELECTRON_TUBE)
 						.unlockedBy("has_electron_tube", has(AllItems.ELECTRON_TUBE))
-						.save(p);
-			})
+						.save(p))
 			.build()
 			.onRegisterAfter(Registries.ITEM, v -> ItemDescription.useKey(v, "block.create_utils.adjustable_speed_controller_compact"))
 			.lang("Compact Adjustable Speed Controller")
