@@ -1,5 +1,6 @@
 package com.palm3.createutils.content.blocks.diodes.pulse_counter;
 
+import com.mojang.logging.LogUtils;
 import com.palm3.createutils.config.CUConfigs;
 import com.palm3.createutils.foundation.CyclingValue;
 import com.palm3.createutils.foundation.block_entities.behaviour.scroll_value.NoGuiScrollValueBehaviour;
@@ -45,16 +46,11 @@ public class PulseCounterBlockEntity extends CustomDiodeBlockEntity implements C
                     setActiveHigh(true);
                     stopSignal();
                 }
-                case SEND_PULSE_LOW -> {
+                case SEND_PULSE_LOW, TURN_OFF -> {
                     setActiveHigh(false);
                     stopSignal(15);
                 }
-                case TURN_OFF -> {
-                    setActiveHigh(false);
-                    stopSignal(15);
-                    countedPulses = 0;
-                }
-                case TURN_ON -> countedPulses = 0;
+                case SWITCH_STATE -> setActiveHigh(true);
                 case JUMP_TO_15_THEN_DECREMENT_TO_0 -> powerLevel.setIncrementing(false);
                 case INCREMENT_TO_15_THEN_JUMP_TO_0 -> powerLevel.setIncrementing(true);
                 default -> {}
@@ -97,25 +93,14 @@ public class PulseCounterBlockEntity extends CustomDiodeBlockEntity implements C
         BlockState thisState = getBlockState();
         BlockPos thisPos = getBlockPos();
 
-        // Pause counter todo fix (make better) pause and reset behaviour
+        // Pause counter
         if (bidb.getLeftInputSignal(level, thisState, thisPos) > 0 || bidb.getRightInputSignal(level, thisState, thisPos) > 0) {
-            // Works as reset if TURN_ON mode...
+            // Works as reset if TURN_ON or TURN_OFF mode...
             if (reachActionScroll.get() == ReachAction.TURN_ON || reachActionScroll.get() == ReachAction.TURN_OFF) {
                 stopSignal();
                 countedPulses = 0;
                 setChanged();
-                return;
-            }
-
-            // Otherwise pause counter
-            if (getOutPower() > 0) {
-                // Lock on
-                startSignal(getOutPower());
-            } else {
-                // Lock off
-                stopSignal();
-            }
-            return;
+            } else return;  // Pause counter, avoid super.tick(). Man if you return without else stopSignal() ain't doing shit...
         }
 
         // If target pulses changed this if is needed to avoid waiting for an input pulse and update.

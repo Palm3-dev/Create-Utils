@@ -140,7 +140,7 @@ public abstract class CustomDiodeBlockEntity extends SmartBlockEntity {
      * considering everything above a threshold HIGH and anything below LOW.
      * For the record, {@link com.palm3.createutils.foundation.blocks.diodes.AnalogMathLogic} does exactly this.
      * <br><br>
-     * <b>Should not be directly used in majority of cases</b>
+     * <b>Should not be directly used in majority the of cases</b>
      * <br>
      * Starts a signal. Does nothing if {@link #level} is {@code null}.
      * @param powerLevel <ul>
@@ -161,6 +161,7 @@ public abstract class CustomDiodeBlockEntity extends SmartBlockEntity {
         if (!activeHigh)
             powerLevelOnLowStop = powerLevel;
         level.setBlockAndUpdate(getBlockPos(), getBlockState().setValue(CustomDiodeBlock.OUTPUT_POWER, activeHigh ? powerLevel : 0));
+        setChanged();
     }
 
     /**
@@ -252,6 +253,13 @@ public abstract class CustomDiodeBlockEntity extends SmartBlockEntity {
      */
     public int getOutPower() {
         return getBlockState().getValue(CustomDiodeBlock.OUTPUT_POWER);
+    }
+
+    /**
+     * @return {@code true} if the BE is active HIGH, otherwise {@code false}.
+     */
+    public boolean isActiveHigh() {
+        return activeHigh;
     }
 
     public interface IProgressBlockEntity {
