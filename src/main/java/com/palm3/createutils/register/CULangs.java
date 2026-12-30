@@ -67,13 +67,13 @@ public class CULangs {
         // BLOCK, BLOCK_ITEM - Pulse Counter
         add("block.create_utils.pulse_counter.target_pulses", "Target Pulses");
         add("block.create_utils.pulse_counter.reach_action", "Reach Action");
-        add("block.create_utils.pulse_counter.reach_action.turn_on", "Turn on - Active HIGH");
-        add("block.create_utils.pulse_counter.reach_action.turn_off", "Turn off");
+        add("block.create_utils.pulse_counter.reach_action.turn_on", "Turn ON");
+        add("block.create_utils.pulse_counter.reach_action.turn_off", "Turn OFF");
         add("block.create_utils.pulse_counter.reach_action.switch_state", "Switch state (0/15)");
         add("block.create_utils.pulse_counter.reach_action.increment_15_then_0", "Rise then 0");
         add("block.create_utils.pulse_counter.reach_action.increment_15_then_decrement_0", "Rise then fall");
         add("block.create_utils.pulse_counter.reach_action.jump_15_then_decrement_0", "15 then fall");
-        add("block.create_utils.pulse_counter.reach_action.send_pulse_high", "Send pulse (HIGH)");
-        add("block.create_utils.pulse_counter.reach_action.send_pulse_low", "Send pulse (LOW)");
+        add("block.create_utils.pulse_counter.reach_action.send_pulse_high", "Send pulse - Active HIGH");
+        add("block.create_utils.pulse_counter.reach_action.send_pulse_low", "Send pulse - Active LOW");
     }
 }
