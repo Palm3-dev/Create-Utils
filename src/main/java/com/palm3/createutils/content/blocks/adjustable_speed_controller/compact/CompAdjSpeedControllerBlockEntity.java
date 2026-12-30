@@ -55,11 +55,13 @@ public class CompAdjSpeedControllerBlockEntity extends GearshiftBlockEntity {
     }
 
     protected float calcRotationSpeedModifier() {
+        boolean negativeIn = getSpeed() < 0;
+        float absStep = getPower() / 15f;
         if (rotationDirection.get() == WindmillBearingBlockEntity.RotationDirection.CLOCKWISE) {
-            return getPower() / 15f;
+            return negativeIn ? -absStep : absStep;
         }
         // Counterclockwise
-        return (getPower() / 15f) * -1;
+        return negativeIn ? absStep : -absStep;
     }
 
     public static class ValueBox extends ValueBoxTransform.Sided {
