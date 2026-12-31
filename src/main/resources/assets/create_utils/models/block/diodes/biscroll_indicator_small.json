@@ -1,0 +1,22 @@
+{
+	"format_version": "26.3",
+	"credit": "Made with Blockbench",
+	"textures": {
+		"biscroll_indicator_small": "create_utils:block/diodes/biscroll_indicator_small"
+	},
+	"elements": [
+		{
+			"name": "Indicator",
+			"from": [2.96875, 1.96875, 4.96875],
+			"to": [13.03125, 3, 11.03125],
+			"rotation": {"angle": 0, "axis": "y", "origin": [-1, 0, 0]},
+			"faces": {
+				"north": {"uv": [0, 0, 10, 1], "texture": "#biscroll_indicator_small"},
+				"east": {"uv": [9, 6, 10, 0], "rotation": 270, "texture": "#biscroll_indicator_small"},
+				"south": {"uv": [0, 5, 10, 6], "texture": "#biscroll_indicator_small"},
+				"west": {"uv": [0, 6, 1, 0], "rotation": 90, "texture": "#biscroll_indicator_small"},
+				"up": {"uv": [0, 0, 10, 6], "texture": "#biscroll_indicator_small"}
+			}
+		}
+	]
+}

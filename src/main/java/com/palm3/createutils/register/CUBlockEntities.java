@@ -29,9 +29,9 @@ public class CUBlockEntities {
 
     public static final BlockEntityEntry<PulseCounterBlockEntity> PULSE_COUNTER_BE = CU_REGISTRATE
             .blockEntity("pulse_counter_be", PulseCounterBlockEntity::new)
-            .visual(() -> BiScrollDiodeVisual::new)
+            .visual(() -> (c, be, ticks) -> new BiScrollDiodeVisual<>(c, be, ticks, false))
             .validBlock(CUBlocks.PULSE_COUNTER::get)
-            .renderer(() -> BiScrollDiodeRenderer::new)
+            .renderer(() -> c ->  new BiScrollDiodeRenderer<>(c, false))
             .register();
 
 

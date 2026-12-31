@@ -14,16 +14,18 @@ import net.createmod.catnip.theme.Color;
 
 import java.util.function.Consumer;
 
-public class BiScrollDiodeVisual<B extends CustomDiodeBlockEntity & CustomDiodeBlockEntity.IProgressBlockEntity> extends AbstractBlockEntityVisual<B> implements SimpleTickableVisual {
+public class BiScrollDiodeVisual<B extends CustomDiodeBlockEntity & IProgressDiode> extends AbstractBlockEntityVisual<B> implements SimpleTickableVisual {
 
         protected final TransformedInstance indicator;
 
         protected int previousState;
 
-        public BiScrollDiodeVisual(VisualizationContext context, B blockEntity, float partialTick) {
+        public BiScrollDiodeVisual(VisualizationContext context, B blockEntity, float partialTick, boolean small) {
             super(context, blockEntity, partialTick);
 
-            indicator = instancerProvider().instancer(InstanceTypes.TRANSFORMED, Models.partial(CUPartialModels.BI_SCROLL_DIODE)).createInstance();
+            indicator = instancerProvider()
+                    .instancer(InstanceTypes.TRANSFORMED, Models.partial(small ? CUPartialModels.BI_SCROLL_DIODE_SMALL : CUPartialModels.BI_SCROLL_DIODE))
+                    .createInstance();
 
             int yRot = switch (blockEntity.getBlockState().getValue(CustomDiodeBlock.H_FACING)) {
                 case NORTH -> 0;
