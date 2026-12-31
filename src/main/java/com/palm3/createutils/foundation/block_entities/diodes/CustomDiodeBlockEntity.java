@@ -261,17 +261,4 @@ public abstract class CustomDiodeBlockEntity extends SmartBlockEntity {
     public boolean isActiveHigh() {
         return activeHigh;
     }
-
-    public interface IProgressBlockEntity {
-        /**
-         * @return The progress used by renderer and visual for the colour.
-         * The value should be in interval 0-1.
-         */
-        float getProgress();
-
-        /**
-         * @return The current state of the animation. See visual class for usage.
-         */
-        int getState();
-    }
 }
